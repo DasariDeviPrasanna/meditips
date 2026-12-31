@@ -27,9 +27,9 @@
 
     <div class="page-header">
 
-        <h1>📷 Scan Medicine</h1>
+        <h1 data-i18n="scan">📷 Scan Medicine</h1>
 
-        <p>
+        <p data-i18n="scanSubtitle">
             Capture or upload a medicine strip and let AI identify it instantly.
         </p>
 
@@ -50,7 +50,7 @@
                 📷
             </span>
 
-            <p id="imageStatus">
+            <p id="imageStatus" data-i18n="noImageSelected">
                 No image selected
             </p>
 
@@ -80,9 +80,9 @@
                 📷
             </div>
 
-            <h3>Camera</h3>
+            <h3 data-i18n="camera">Camera</h3>
 
-            <p>Take a new photo</p>
+            <p data-i18n="takeNewPhoto">Take a new photo</p>
 
         </button>
 
@@ -95,9 +95,9 @@
                 🖼
             </div>
 
-            <h3>Gallery</h3>
+            <h3 data-i18n="gallery">Gallery</h3>
 
-            <p>Select from gallery</p>
+            <p data-i18n="selectFromGallery">Select from gallery</p>
 
         </button>
 
@@ -107,7 +107,8 @@
 
     <button
         id="scanBtn"
-        class="scan-btn">
+        class="scan-btn"
+        data-i18n="scanAction">
 
         🔍 Scan Medicine
 
@@ -117,25 +118,25 @@
 
     <div class="tips-card">
 
-        <h3>
+        <h3 data-i18n="aiScanTips">
 
             💡 AI Scan Tips
 
         </h3>
 
-        <div class="tip">
+        <div class="tip" data-i18n="tipLight">
 
             💡 Use good lighting.
 
         </div>
 
-        <div class="tip">
+        <div class="tip" data-i18n="tipStrip">
 
             📦 Capture the complete medicine strip.
 
         </div>
 
-        <div class="tip">
+        <div class="tip" data-i18n="tipBlur">
 
             📸 Avoid blurry or tilted images.
 
@@ -153,9 +154,9 @@
 
     <div class="loader"></div>
 
-    <h2 id="loadingText">
+    <h2 id="loadingText" data-i18n="detectingMedicine">
 
-        Detecting Medicine...
+        🔍 Detecting Medicine...
 
     </h2>
 

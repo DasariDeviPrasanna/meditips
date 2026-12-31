@@ -1,4 +1,7 @@
-import { translatePage }
+import {
+  translatePage,
+  t
+}
 from "./translator.js";
 import { auth, db } from "./firebase-config.js";
 
@@ -155,7 +158,7 @@ saveBtn.onclick = async () => {
 
         );
 
-        alert("✅ Profile Updated Successfully");
+        alert(t("profileUpdated"));
 
         window.location.href = "profile.html";
 

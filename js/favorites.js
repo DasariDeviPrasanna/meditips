@@ -1,4 +1,8 @@
-import { translatePage }
+import {
+    translatePage,
+    t,
+    LANGUAGE_EVENT
+}
 from "./translator.js";
 import { auth, db } from "./firebase-config.js";
 
@@ -21,7 +25,7 @@ auth.onAuthStateChanged(async (user) => {
     if (!user) {
 
         favoritesList.innerHTML = `
-            <p>Please login to view favorites.</p>
+            <p>${t("pleaseLoginFavorites")}</p>
         `;
 
         return;
@@ -33,7 +37,7 @@ auth.onAuthStateChanged(async (user) => {
 
 async function loadFavorites(uid) {
 
-    favoritesList.innerHTML = "<p>Loading...</p>";
+    favoritesList.innerHTML = `<p>${t("loading")}</p>`;
 
     try {
 
@@ -49,8 +53,8 @@ async function loadFavorites(uid) {
 
             favoritesList.innerHTML = `
                 <div class="empty">
-                    <h3>No Favorites Yet ❤️</h3>
-                    <p>Save medicines to see them here.</p>
+                    <h3>${t("noFavoritesYet")}</h3>
+                    <p>${t("saveMedicinesHint")}</p>
                 </div>
             `;
 
@@ -71,8 +75,8 @@ async function loadFavorites(uid) {
                 <h3>💊 ${data.medicineName}</h3>
 
                 <div class="buttons">
-                    <button class="view-btn">View</button>
-                    <button class="delete-btn">Remove</button>
+                    <button class="view-btn">${t("view")}</button>
+                    <button class="delete-btn">${t("remove")}</button>
                 </div>
             `;
 
@@ -91,7 +95,7 @@ async function loadFavorites(uid) {
             // Remove Favorite
             card.querySelector(".delete-btn").onclick = async () => {
 
-                if (!confirm("Remove this medicine from favorites?"))
+                if (!confirm(t("confirmRemove")))
                     return;
 
                 await deleteDoc(
@@ -113,8 +117,30 @@ async function loadFavorites(uid) {
         console.error(error);
 
         favoritesList.innerHTML =
-            "<p>Unable to load favorites.</p>";
+            `<p>${t("unableToLoadFavorites")}</p>`;
 
     }
 
 }
+
+// ==============================
+// Re-render when the language changes
+// ==============================
+
+window.addEventListener(LANGUAGE_EVENT, () => {
+
+    const user = auth.currentUser;
+
+    if (user) {
+
+        loadFavorites(user.uid);
+
+    } else {
+
+        favoritesList.innerHTML = `
+            <p>${t("pleaseLoginFavorites")}</p>
+        `;
+
+    }
+
+});

@@ -1,4 +1,8 @@
-import { translatePage }
+import {
+    translatePage,
+    t,
+    LANGUAGE_EVENT
+}
 from "./translator.js";
 import { db, auth } from "./firebase-config.js";
 
@@ -77,13 +81,13 @@ async function loadHistory(user){
 
             <h3>
 
-                No Scan History
+                ${t("noScanHistory")}
 
             </h3>
 
             <p>
 
-                Scan your first medicine.
+                ${t("scanFirstMedicine")}
 
             </p>
 
@@ -141,7 +145,7 @@ async function loadHistory(user){
         const time=
         date
         ? date.toLocaleString()
-        : "Recently";
+        : t("recently");
 
         historyList.innerHTML+=`
 
@@ -303,5 +307,19 @@ filterButtons.forEach(btn=>{
         }
 
     };
+
+});
+
+// ==============================
+// Re-render when the language changes
+// ==============================
+
+window.addEventListener(LANGUAGE_EVENT,()=>{
+
+    if(auth.currentUser){
+
+        loadHistory(auth.currentUser);
+
+    }
 
 });

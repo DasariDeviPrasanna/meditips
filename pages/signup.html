@@ -157,13 +157,13 @@ font-weight:bold;
 
 </div>
 
-<h2>
+<h2 data-i18n="createAccount">
 
 Create Account
 
 </h2>
 
-<p>
+<p data-i18n="joinToday">
 
 Join Meditips today
 
@@ -171,7 +171,7 @@ Join Meditips today
 
 <div class="input">
 
-<label>
+<label data-i18n="fullName">
 
 Full Name
 
@@ -180,13 +180,14 @@ Full Name
 <input
 type="text"
 id="name"
+data-i18n-placeholder="enterName"
 placeholder="Enter your name">
 
 </div>
 
 <div class="input">
 
-<label>
+<label data-i18n="email">
 
 Email
 
@@ -195,13 +196,14 @@ Email
 <input
 type="email"
 id="email"
+data-i18n-placeholder="enterYourEmail"
 placeholder="Enter your email">
 
 </div>
 
 <div class="input">
 
-<label>
+<label data-i18n="password">
 
 Password
 
@@ -210,13 +212,14 @@ Password
 <input
 type="password"
 id="password"
+data-i18n-placeholder="createPassword"
 placeholder="Create password">
 
 </div>
 
 <div class="input">
 
-<label>
+<label data-i18n="confirmPassword">
 
 Confirm Password
 
@@ -225,19 +228,21 @@ Confirm Password
 <input
 type="password"
 id="confirmPassword"
+data-i18n-placeholder="confirmPassword"
 placeholder="Confirm password">
 
 </div>
 
 <button
 class="signup-btn"
-id="signupBtn">
+id="signupBtn"
+data-i18n="createAccount">
 
 Create Account
 
 </button>
 
-<div class="divider">
+<div class="divider" data-i18n="or">
 
 OR
 
@@ -245,7 +250,8 @@ OR
 
 <button
 class="google-btn"
-id="googleLoginBtn">
+id="googleLoginBtn"
+data-i18n="continueGoogle">
 
 Continue with Google
 
@@ -253,9 +259,9 @@ Continue with Google
 
 <div class="login">
 
-Already have an account?
+<span data-i18n="alreadyAccount">Already have an account?</span>
 
-<a href="login.html">
+<a href="login.html" data-i18n="login">
 
 Login
 

@@ -5,10 +5,15 @@ import {
     updateDoc
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
+import {
+    getLanguage,
+    setLanguage,
+    t
+} from "./translator.js";
+
 const buttons = document.querySelectorAll(".lang-btn");
 
-let currentLanguage =
-    localStorage.getItem("language") || "en";
+let currentLanguage = getLanguage();
 
 highlightButton();
 
@@ -18,7 +23,8 @@ buttons.forEach(btn => {
 
         const lang = btn.dataset.lang;
 
-        localStorage.setItem("language", lang);
+        // Store the choice and re-translate the whole app immediately.
+        setLanguage(lang);
 
         currentLanguage = lang;
 
@@ -29,7 +35,6 @@ buttons.forEach(btn => {
             await updateDoc(
 
                 doc(db,"users",auth.currentUser.uid),
-
                 {
 
                     language:lang
@@ -40,7 +45,7 @@ buttons.forEach(btn => {
 
         }
 
-        alert("Language Updated");
+        alert(t("languageUpdated"));
 
     });
 

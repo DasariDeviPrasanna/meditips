@@ -3,9 +3,16 @@ import {
 } from "./firebase-config.js";
 
 import {
+  translatePage,
+  t
+} from "./translator.js";
+
+import {
   signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { toast } from "./toast.js";
+
+translatePage();
 
 const loginBtn =
 document.getElementById(
@@ -34,7 +41,7 @@ loginBtn?.addEventListener(
     if (!email || !password) {
 
       toast(
-        "Please enter email and password.",
+        t("enterEmailPassword"),
         "error"
       );
 
@@ -51,7 +58,7 @@ loginBtn?.addEventListener(
       );
 
       toast(
-        "Login Successful!",
+        t("loginSuccessful"),
         "success"
       );
 
@@ -68,28 +75,28 @@ loginBtn?.addEventListener(
 
         case "auth/user-not-found":
           toast(
-            "User not found.",
+            t("userNotFound"),
             "error"
           );
           break;
 
         case "auth/wrong-password":
           toast(
-            "Incorrect password.",
+            t("incorrectPassword"),
             "error"
           );
           break;
 
         case "auth/invalid-email":
           toast(
-            "Invalid email.",
+            t("invalidEmail"),
             "error"
           );
           break;
 
         case "auth/invalid-credential":
           toast(
-            "Invalid email or password.",
+            t("invalidCredentials"),
             "error"
           );
           break;

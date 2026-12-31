@@ -1,4 +1,7 @@
-import { translatePage }
+import {
+  translatePage,
+  t
+}
 from "./translator.js";
 import {
   auth
@@ -30,7 +33,7 @@ document
     if(!email){
 
       alert(
-        "Please enter email."
+        t("pleaseEnterEmail")
       );
 
       return;
@@ -45,7 +48,7 @@ document
       );
 
       alert(
-        "Password reset link sent successfully."
+        t("resetLinkSent")
       );
 
       window.location.href=

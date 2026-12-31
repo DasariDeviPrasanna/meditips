@@ -1,14 +1,43 @@
 /** @type {(k: string) => string|undefined} */
 const env = (k) => /** @type {Record<string,string|undefined>} */ (globalThis.process ? globalThis.process.env : {})[k];
 
+const LANGUAGE_NAMES = { en: "English", te: "Telugu", hi: "Hindi" };
+
+// Localised fallback replies when the AI provider fails.
+const FALLBACK_REPLIES = {
+  en: {
+    retry: "Sorry, try again.",
+    failed: "Something went wrong. Please try again."
+  },
+  te: {
+    retry: "క్షమించండి, మళ్లీ ప్రయత్నించండి.",
+    failed: "ఏదో తప్పు జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి."
+  },
+  hi: {
+    retry: "क्षमा करें, पुनः प्रयास करें।",
+    failed: "कुछ गलत हो गया। कृपया पुनः प्रयास करें।"
+  }
+};
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  try {
-    const { userMessage, medicineName, conversationHistory } = req.body || {};
+  const { userMessage, medicineName, conversationHistory, language } = req.body || {};
 
+  // Reply in the language selected in the app.
+  const replyLanguage =
+    typeof language === "string" && LANGUAGE_NAMES[language]
+      ? LANGUAGE_NAMES[language]
+      : "English";
+
+  const fallback =
+    typeof language === "string" && FALLBACK_REPLIES[language]
+      ? FALLBACK_REPLIES[language]
+      : FALLBACK_REPLIES.en;
+
+  try {
     if (typeof userMessage !== "string" || typeof medicineName !== "string" || !userMessage.trim() || !medicineName.trim()) {
       return res.status(400).json({ error: "Missing fields" });
     }
@@ -34,7 +63,7 @@ Keep answers short (3-5 lines).
 
 Use bullet points where helpful.
 
-Answer in the user's language`
+Answer in ${replyLanguage}.`
     });
 
     if (conversationHistory && Array.isArray(conversationHistory)) {
@@ -65,13 +94,13 @@ Answer in the user's language`
     const data = await response.json();
 
     if (data.error) {
-      return res.status(200).json({ reply: "Sorry, try again." });
+      return res.status(200).json({ reply: fallback.retry });
     }
 
-    const reply = data?.choices?.[0]?.message?.content?.trim() || "Sorry, try again.";
+    const reply = data?.choices?.[0]?.message?.content?.trim() || fallback.retry;
     return res.status(200).json({ reply });
 
   } catch (error) {
-    return res.status(200).json({ reply: "Something went wrong. Please try again." });
+    return res.status(200).json({ reply: fallback.failed });
   }
 }

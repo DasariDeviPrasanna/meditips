@@ -1,4 +1,9 @@
-import { translatePage }
+import {
+    translatePage,
+    t,
+    getLanguage,
+    LANGUAGE_EVENT
+}
 from "./translator.js";
 import { auth, db } from "./firebase-config.js";
 import {
@@ -21,7 +26,7 @@ async function loadMedicine() {
 
     if (!medicineName) {
 
-        alert("Medicine not found.");
+        alert(t("medicineNotFound"));
 
         window.location.href = "scan.html";
 
@@ -42,7 +47,9 @@ async function loadMedicine() {
 
             body: JSON.stringify({
 
-                medicineName
+                medicineName,
+
+                language: getLanguage()
 
             })
 
@@ -55,22 +62,22 @@ async function loadMedicine() {
         medicineName;
 
         document.getElementById("uses").textContent =
-        data.uses || "Not Available";
+        data.uses || t("notAvailable");
 
         document.getElementById("telugu").textContent =
-        data.teluguExplanation || "అందుబాటులో లేదు";
+        data.teluguExplanation || t("notAvailable");
 
         document.getElementById("sideEffects").textContent =
-        data.sideEffects || "Not Available";
+        data.sideEffects || t("notAvailable");
 
         document.getElementById("diet").textContent =
-        data.diet || "Not Available";
+        data.diet || t("notAvailable");
 
         document.getElementById("dosage").textContent =
-        data.dosage || "Consult your doctor.";
+        data.dosage || t("consultDoctor");
 
         document.getElementById("warnings").textContent =
-        data.warnings || "Follow your doctor's advice.";
+        data.warnings || t("followDoctorAdvice");
 
     }
 
@@ -78,7 +85,7 @@ async function loadMedicine() {
 
         console.error(error);
 
-        alert("Unable to load medicine information.");
+        alert(t("unableToLoadInfo"));
 
     }
 
@@ -106,12 +113,12 @@ async function checkFavorite() {
 
     if (!snap.empty) {
 
-        favoriteBtn.innerHTML = "💔 Remove Favorite";
+        favoriteBtn.innerHTML = t("favoriteRemove");
         favoriteBtn.dataset.docId = snap.docs[0].id;
 
     } else {
 
-        favoriteBtn.innerHTML = "❤️ Save to Favorites";
+        favoriteBtn.innerHTML = t("favoriteSave");
 
     }
 
@@ -131,7 +138,7 @@ favoriteBtn?.addEventListener("click", async () => {
 
     if (!auth.currentUser) {
 
-        alert("Please login first.");
+        alert(t("pleaseLoginFirst"));
 
         return;
 
@@ -147,11 +154,11 @@ favoriteBtn?.addEventListener("click", async () => {
                 doc(db, "favorites", favoriteBtn.dataset.docId)
             );
 
-            favoriteBtn.innerHTML = "❤️ Save to Favorites";
+            favoriteBtn.innerHTML = t("favoriteSave");
 
             delete favoriteBtn.dataset.docId;
 
-            alert("Removed from Favorites");
+            alert(t("removedFromFavorites"));
 
         } else {
 
@@ -166,9 +173,9 @@ favoriteBtn?.addEventListener("click", async () => {
 
             favoriteBtn.dataset.docId = ref.id;
 
-            favoriteBtn.innerHTML = "💔 Remove Favorite";
+            favoriteBtn.innerHTML = t("favoriteRemove");
 
-            alert("Added to Favorites");
+            alert(t("addedToFavorites"));
 
         }
 
@@ -176,7 +183,7 @@ favoriteBtn?.addEventListener("click", async () => {
 
         console.error(error);
 
-        alert("Unable to update favorites.");
+        alert(t("unableToUpdateFavorites"));
 
     }
 
@@ -207,7 +214,7 @@ await navigator.share({
 
 title:"Meditips",
 
-text:`Check this medicine: ${medicineName}`
+text:`${t("shareText")} ${medicineName}`
 
 });
 
@@ -215,8 +222,24 @@ text:`Check this medicine: ${medicineName}`
 
 navigator.clipboard.writeText(medicineName);
 
-alert("Medicine name copied!");
+alert(t("copiedToClipboard"));
 
 }
+
+});
+
+// ===========================
+// Re-render when the language changes
+// ===========================
+
+window.addEventListener(LANGUAGE_EVENT, () => {
+
+    loadMedicine();
+
+    if (auth.currentUser) {
+
+        checkFavorite();
+
+    }
 
 });

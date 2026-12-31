@@ -1,3 +1,9 @@
+import {
+    translatePage,
+    t,
+    LANGUAGE_EVENT
+}
+from "./translator.js";
 import { db, auth } from "./firebase-config.js";
 import { toast } from "./toast.js";
 
@@ -36,6 +42,29 @@ document.getElementById("loadingOverlay");
 const loadingText =
 document.getElementById("loadingText");
 
+translatePage();
+
+// Tracks the current selection so the UI can be re-translated live.
+let hasImage = false;
+let isScanning = false;
+let loadingKey = "detectingMedicine";
+
+function renderStatus(){
+
+    imageStatus.textContent =
+        hasImage ? t("readyToScan") : t("noImageSelected");
+
+    if (!isScanning) {
+
+        scanBtn.textContent =
+            t("scanAction");
+
+    }
+
+}
+
+renderStatus();
+
 // Camera
 
 cameraBtn.addEventListener("click",()=>{
@@ -73,11 +102,13 @@ imageInput.addEventListener("change",(event)=>{
     previewImage.src =
     URL.createObjectURL(file);
 
+    hasImage = true;
+
     statusIcon.textContent =
     "✅";
 
     imageStatus.textContent =
-    "Ready to Scan";
+    t("readyToScan");
 
 });
 
@@ -113,7 +144,7 @@ scanBtn.addEventListener("click",async()=>{
 
     if(!file){
 
-        toast("Please select a medicine image.", "error");
+        toast(t("selectImagePrompt"), "error");
 
         return;
 
@@ -122,13 +153,17 @@ scanBtn.addEventListener("click",async()=>{
     try{
 
         scanBtn.disabled = true;
-        scanBtn.textContent = "Scanning...";
+        isScanning = true;
+        scanBtn.textContent = t("scanning");
 
         loadingOverlay.style.display =
         "flex";
 
+        loadingKey =
+        "detectingMedicine";
+
         loadingText.textContent =
-        "🔍 Detecting Medicine...";
+        t(loadingKey);
 
         const base64 =
         await fileToBase64(file);
@@ -160,16 +195,20 @@ scanBtn.addEventListener("click",async()=>{
             loadingOverlay.style.display =
             "none";
             scanBtn.disabled = false;
-            scanBtn.textContent = "Scan";
+            isScanning = false;
+            scanBtn.textContent = t("scanAction");
 
-            toast(data.error || "Medicine not detected.", "error");
+            toast(data.error || t("medicineNotDetected"), "error");
 
             return;
 
         }
 
+        loadingKey =
+        "preparingReport";
+
         loadingText.textContent =
-        "🧠 Preparing Medicine Report...";
+        t(loadingKey);
 
         localStorage.setItem(
             "medicineName",
@@ -199,8 +238,11 @@ scanBtn.addEventListener("click",async()=>{
 
         }
 
+        loadingKey =
+        "openingResult";
+
         loadingText.textContent =
-        "✅ Opening Result...";
+        t(loadingKey);
 
         setTimeout(()=>{
 
@@ -218,9 +260,27 @@ scanBtn.addEventListener("click",async()=>{
         loadingOverlay.style.display =
         "none";
         scanBtn.disabled = false;
-        scanBtn.textContent = "Scan";
+        isScanning = false;
+        scanBtn.textContent = t("scanAction");
 
-        toast("Scan failed. Please try again.", "error");
+        toast(t("scanFailed"), "error");
+
+    }
+
+});
+
+// ==============================
+// Re-render when the language changes
+// ==============================
+
+window.addEventListener(LANGUAGE_EVENT,()=>{
+
+    renderStatus();
+
+    if(isScanning){
+
+        loadingText.textContent =
+        t(loadingKey);
 
     }
 

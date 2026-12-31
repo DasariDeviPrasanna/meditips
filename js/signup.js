@@ -5,6 +5,11 @@ import {
 } from "./firebase-config.js";
 
 import {
+  translatePage,
+  t
+} from "./translator.js";
+
+import {
   createUserWithEmailAndPassword,
   updateProfile,
   signInWithPopup
@@ -16,6 +21,8 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { toast } from "./toast.js";
+
+translatePage();
 
 const signupBtn =
 document.getElementById(
@@ -62,7 +69,7 @@ signupBtn?.addEventListener(
       !confirmPassword
     ){
       toast(
-        "Please fill all fields.",
+        t("fillAllFields"),
         "error"
       );
       return;
@@ -70,7 +77,7 @@ signupBtn?.addEventListener(
 
     if(password.length < 6){
       toast(
-        "Password must be at least 6 characters.",
+        t("passwordTooShort"),
         "error"
       );
       return;
@@ -78,7 +85,7 @@ signupBtn?.addEventListener(
 
     if(password !== confirmPassword){
       toast(
-        "Passwords do not match.",
+        t("passwordsMismatch"),
         "error"
       );
       return;
@@ -131,7 +138,7 @@ signupBtn?.addEventListener(
       );
 
       toast(
-        "Account Created Successfully!",
+        t("accountCreated"),
         "success"
       );
 
@@ -149,7 +156,7 @@ signupBtn?.addEventListener(
         case "auth/email-already-in-use":
 
           toast(
-            "Email already exists.",
+            t("emailExists"),
             "error"
           );
 
@@ -158,7 +165,7 @@ signupBtn?.addEventListener(
         case "auth/invalid-email":
 
           toast(
-            "Invalid email.",
+            t("invalidEmail"),
             "error"
           );
 
@@ -167,7 +174,7 @@ signupBtn?.addEventListener(
         case "auth/weak-password":
 
           toast(
-            "Password is too weak.",
+            t("weakPassword"),
             "error"
           );
 

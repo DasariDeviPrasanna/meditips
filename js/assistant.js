@@ -1,4 +1,9 @@
-import { translatePage }
+import {
+    translatePage,
+    t,
+    getLanguage,
+    speechLocale
+}
 from "./translator.js";
 import {
     db,
@@ -72,15 +77,11 @@ newChatBtn?.addEventListener("click", () => {
 
         <div class="bubble">
 
-            <strong>Meditips AI</strong>
+            <strong>${t("aiName")}</strong>
 
             <br><br>
 
-            👋 Hello!
-
-            I'm your AI Health Assistant.
-
-            Ask me anything about medicines.
+            ${t("newChatGreeting")}
 
         </div>
 
@@ -142,7 +143,7 @@ function addAIMessage(text){
 
             <button class="speakBtn">
 
-                🔊 Listen
+                ${t("listen")}
 
             </button>
 
@@ -186,7 +187,7 @@ async function sendMessage(){
 
     <div class="bubble">
 
-        ⏳ Thinking...
+        ${t("thinking")}
 
     </div>
 
@@ -211,6 +212,8 @@ async function sendMessage(){
             body:JSON.stringify({
 
                 userMessage:question,
+
+                language:getLanguage(),
 
                 medicineName:
 
@@ -308,7 +311,7 @@ async function sendMessage(){
 
         loading.remove();
 
-        addAIMessage("❌ Unable to connect. Please try again.");
+        addAIMessage(t("unableToConnect"));
 
         console.error(error);
 
@@ -332,13 +335,15 @@ if(SpeechRecognition && micBtn){
 
     new SpeechRecognition();
 
-    recognition.lang="en-IN";
+    recognition.lang=speechLocale();
 
     recognition.interimResults=false;
 
     recognition.continuous=false;
 
     micBtn.addEventListener("click",()=>{
+
+        recognition.lang=speechLocale();
 
         recognition.start();
 
@@ -390,7 +395,7 @@ function speakReply(text){
 
     new SpeechSynthesisUtterance(text);
 
-    speech.lang="en-IN";
+    speech.lang=speechLocale();
 
     speech.rate=1;
 

@@ -1,4 +1,7 @@
-import { translatePage }
+import {
+  translatePage,
+  t
+}
 from "./translator.js";
 import {
     auth,
@@ -170,7 +173,7 @@ logoutBtn?.addEventListener("click",async()=>{
 
         console.error(error);
 
-        alert("Logout Failed");
+        alert(t("logoutFailed"));
 
     }
 

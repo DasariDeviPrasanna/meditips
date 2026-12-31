@@ -1,3 +1,5 @@
+import { translatePage } from "./translator.js";
+
 const currentPage =
 window.location.pathname.split("/").pop();
 
@@ -12,7 +14,7 @@ class="nav-item ${currentPage==="dashboard.html"?"active":""}">
 
 🏠
 
-<span>Home</span>
+<span data-i18n="navHome">Home</span>
 
 </a>
 
@@ -21,7 +23,7 @@ class="nav-item ${currentPage==="scan.html"?"active":""}">
 
 📷
 
-<span>Scan</span>
+<span data-i18n="navScan">Scan</span>
 
 </a>
 
@@ -30,7 +32,7 @@ class="nav-item ${currentPage==="assistant.html"?"active":""}">
 
 🤖
 
-<span>AI</span>
+<span data-i18n="navAI">AI</span>
 
 </a>
 
@@ -39,7 +41,7 @@ class="nav-item ${currentPage==="history.html"?"active":""}">
 
 📜
 
-<span>History</span>
+<span data-i18n="navHistory">History</span>
 
 </a>
 
@@ -48,10 +50,13 @@ class="nav-item ${currentPage==="profile.html"?"active":""}">
 
 👤
 
-<span>Profile</span>
+<span data-i18n="navProfile">Profile</span>
 
 </a>
 
 </nav>
 `
 );
+
+// The nav is injected after the first translation pass, so translate it now.
+translatePage();

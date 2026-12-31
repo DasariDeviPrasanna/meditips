@@ -125,13 +125,13 @@ cursor:pointer;
 
     <div>
 
-        <h2>🤖 Meditips AI</h2>
+        <h2 data-i18n="meditipsAI">🤖 Meditips AI</h2>
 
-        <p>Your Personal AI Medicine Assistant</p>
+        <p data-i18n="aiSub">Your Personal AI Medicine Assistant</p>
 
     </div>
 
-    <button id="newChatBtn">
+    <button id="newChatBtn" data-i18n="newChat">
 
         + New Chat
 
@@ -149,13 +149,11 @@ cursor:pointer;
 
         <div class="bubble">
 
-            <strong>Meditips AI</strong>
+            <strong data-i18n="aiName">Meditips AI</strong>
 
             <br><br>
 
-            Hi 👋
-
-            Ask me anything about your scanned medicine.
+            <span data-i18n="aiGreeting">Hi 👋 Ask me anything about your scanned medicine.</span>
 
         </div>
 
@@ -165,19 +163,19 @@ cursor:pointer;
 
 <div class="suggestions">
 
-    <button class="suggestion">
+    <button class="suggestion" data-i18n="sug1">
         What is this medicine used for?
     </button>
 
-    <button class="suggestion">
+    <button class="suggestion" data-i18n="sug2">
         Side effects
     </button>
 
-    <button class="suggestion">
+    <button class="suggestion" data-i18n="sug3">
         Can I take it after food?
     </button>
 
-    <button class="suggestion">
+    <button class="suggestion" data-i18n="sug4">
         Any precautions?
     </button>
 
@@ -187,6 +185,7 @@ cursor:pointer;
     <input
 type="text"
 id="questionInput"
+data-i18n-placeholder="askMedicinePlaceholder"
 placeholder="Ask about any medicine...">
 
 <button

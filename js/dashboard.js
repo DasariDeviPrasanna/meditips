@@ -1,4 +1,8 @@
-import { translatePage }
+import {
+    translatePage,
+    t,
+    LANGUAGE_EVENT
+}
 from "./translator.js";
 import {
     auth,
@@ -34,6 +38,62 @@ const recentActivity = document.getElementById("recentActivity");
 const tipElement = document.getElementById("healthTip");
 
 // ===========================
+// Greeting (language aware)
+// ===========================
+
+let userName = "User";
+let activeUser = null;
+
+function greetingKey(){
+
+    const hour = new Date().getHours();
+
+    if (hour < 12) return "goodMorning";
+    if (hour < 17) return "goodAfternoon";
+
+    return "goodEvening";
+
+}
+
+function renderGreeting(){
+
+    welcome.textContent =
+        `👋 ${t(greetingKey())}, ${userName}`;
+
+}
+
+// ===========================
+// Health Tips (language aware)
+// ===========================
+
+const tipKeys = [
+    "tip1",
+    "tip2",
+    "tip3",
+    "tip4",
+    "tip5",
+    "tip6",
+    "tip7",
+    "tip8"
+];
+
+const tipIndex =
+    Math.floor(Math.random() * tipKeys.length);
+
+function renderTip(){
+
+    if (tipElement) {
+
+        tipElement.textContent =
+            t(tipKeys[tipIndex]);
+
+    }
+
+}
+
+renderTip();
+
+// ===========================
 // Authentication
 // ===========================
 
@@ -44,19 +104,7 @@ onAuthStateChanged(auth, async (user) => {
         return;
     }
 
-    // ===========================
-    // Greeting
-    // ===========================
-
-    const hour = new Date().getHours();
-
-    let greeting = "Good Evening 🌙";
-
-    if (hour < 12) {
-        greeting = "Good Morning ☀️";
-    } else if (hour < 17) {
-        greeting = "Good Afternoon 🌤️";
-    }
+    activeUser = user;
 
     // ===========================
     // Load User Profile
@@ -72,21 +120,19 @@ onAuthStateChanged(auth, async (user) => {
 
             const data = userSnap.data();
 
-            welcome.innerHTML =
-                `👋 ${greeting}, ${data.name || "User"}`;
+            userName = data.name || "User";
 
             photo.src =
                 data.photo ||
-                `https://ui-avatars.com/api/?name=${encodeURIComponent(data.name || "User")}`;
+                `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}`;
 
         } else {
 
-            welcome.innerHTML =
-                `👋 ${greeting}, ${user.displayName || "User"}`;
+            userName = user.displayName || "User";
 
             photo.src =
                 user.photoURL ||
-                `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || "User")}`;
+                `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}`;
 
         }
 
@@ -94,7 +140,11 @@ onAuthStateChanged(auth, async (user) => {
 
         console.error("User Profile Error:", error);
 
+        userName = user.displayName || "User";
+
     }
+
+    renderGreeting();
 
     // ===========================
     // Profile Click
@@ -106,9 +156,15 @@ onAuthStateChanged(auth, async (user) => {
 
     });
 
-    // ===========================
-    // Dashboard Data
-    // ===========================
+    await loadDashboardData(user);
+
+});
+
+// ===========================
+// Dashboard Data
+// ===========================
+
+async function loadDashboardData(user) {
 
     try {
 
@@ -167,7 +223,7 @@ onAuthStateChanged(auth, async (user) => {
             recentActivity.innerHTML = `
 
                 <div class="activity">
-                    No recent scans yet.
+                    ${t("noRecentScans")}
                 </div>
 
             `;
@@ -182,7 +238,7 @@ onAuthStateChanged(auth, async (user) => {
 
                 const time = date
                     ? date.toLocaleString()
-                    : "Recently";
+                    : t("recently");
 
                 recentActivity.innerHTML += `
 
@@ -208,35 +264,22 @@ onAuthStateChanged(auth, async (user) => {
 
     }
 
-});
-
-// ===========================
-// Health Tips
-// ===========================
-
-const tips = [
-
-    "💧 Drink at least 8 glasses of water today.",
-
-    "🥗 Eat more fruits and vegetables.",
-
-    "🚶 Walk for at least 30 minutes.",
-
-    "😴 Sleep 7-8 hours every night.",
-
-    "💊 Never self-medicate without consulting a doctor.",
-
-    "🩺 Complete your medicine course.",
-
-    "❤️ Exercise regularly for better health.",
-
-    "🍎 Eat a balanced diet every day."
-
-];
-
-if (tipElement) {
-
-    tipElement.textContent =
-        tips[Math.floor(Math.random() * tips.length)];
-
 }
+
+// ===========================
+// Re-render when the language changes
+// ===========================
+
+window.addEventListener(LANGUAGE_EVENT, () => {
+
+    renderGreeting();
+
+    renderTip();
+
+    if (activeUser) {
+
+        loadDashboardData(activeUser);
+
+    }
+
+});
