@@ -17,9 +17,20 @@
         href="../css/navbar.css">
     <link rel="stylesheet" href="../css/scan.css">
 
+<meta name="description" content="Scan a medicine strip with AI to identify it.">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="../assets/logo.png" type="image/png">
+
 </head>
 
 <body>
+<script>
+    try {
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+    } catch (e) { /* storage unavailable */ }
+</script>
 
 <div class="scan-page">
 
@@ -39,10 +50,17 @@
 
     <div class="preview-card">
 
-        <img
+        <div
             id="previewImage"
-            src="../assets/upload.png"
-            alt="Preview">
+            class="preview-placeholder"
+            role="img"
+            aria-label="Medicine image preview">
+
+            <span class="placeholder-icon" aria-hidden="true">📤</span>
+
+            <span class="placeholder-text">Your medicine photo appears here</span>
+
+        </div>
 
         <div class="preview-status">
 
@@ -107,11 +125,17 @@
 
     <button
         id="scanBtn"
+        type="button"
         class="scan-btn">
 
         🔍 Scan Medicine
 
     </button>
+
+    <p class="scan-disclaimer">
+        ⚠️ Scan results are educational information only — always confirm with your
+        doctor or pharmacist before taking any medicine.
+    </p>
 
     <!-- Tips -->
 

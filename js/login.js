@@ -1,3 +1,4 @@
+import { showToast } from "./ui.js";
 import {
   auth
 } from "./firebase-config.js";
@@ -6,95 +7,81 @@ import {
   signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
-const loginBtn =
-document.getElementById(
-  "loginBtn"
+const loginForm = /** @type {HTMLFormElement|null} */ (
+  document.getElementById("loginForm")
+);
+const loginBtn = /** @type {HTMLButtonElement|null} */ (
+  document.getElementById("loginBtn")
+);
+const errorBox = document.getElementById("loginError");
+const emailInput = /** @type {HTMLInputElement|null} */ (
+  document.getElementById("email")
+);
+const passwordInput = /** @type {HTMLInputElement|null} */ (
+  document.getElementById("password")
 );
 
-loginBtn?.addEventListener(
-  "click",
-  async () => {
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    const email =
-      document
-      .getElementById(
-        "email"
-      )
-      .value
-      .trim();
+/** @param {string} message */
+function setError(message) {
+  if (errorBox) errorBox.textContent = message;
+}
 
-    const password =
-      document
-      .getElementById(
-        "password"
-      )
-      .value;
+loginForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  setError("");
 
-    if (!email || !password) {
-
-      alert(
-        "Please enter email and password."
-      );
-
-      return;
-
-    }
-
-    try {
-
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      alert(
-        "Login Successful!"
-      );
-
-      window.location.href =
-        "dashboard.html";
-
-    }
-
-    catch(error){
-
-      console.error(error);
-
-      switch(error.code){
-
-        case "auth/user-not-found":
-          alert(
-            "User not found."
-          );
-          break;
-
-        case "auth/wrong-password":
-          alert(
-            "Incorrect password."
-          );
-          break;
-
-        case "auth/invalid-email":
-          alert(
-            "Invalid email."
-          );
-          break;
-
-        case "auth/invalid-credential":
-          alert(
-            "Invalid email or password."
-          );
-          break;
-
-        default:
-          alert(
-            error.message
-          );
-
-      }
-
-    }
-
+  if (!emailInput || !passwordInput) {
+    setError("Form is missing. Please reload the page.");
+    return;
   }
-);
+
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!email || !password) {
+    setError("Please enter your email and password.");
+    return;
+  }
+
+  if (!EMAIL_PATTERN.test(email)) {
+    setError("Please enter a valid email address.");
+    return;
+  }
+
+  if (loginBtn) loginBtn.disabled = true;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    showToast("Login successful!", "success");
+    window.location.href = "dashboard.html";
+  } catch (error) {
+    console.error(error);
+
+    const code = /** @type {any} */ (error)?.code;
+
+    switch (code) {
+      case "auth/user-not-found":
+        setError("No account found with this email.");
+        break;
+      case "auth/wrong-password":
+      case "auth/invalid-credential":
+        setError("Incorrect email or password.");
+        break;
+      case "auth/invalid-email":
+        setError("Invalid email address.");
+        break;
+      case "auth/too-many-requests":
+        setError("Too many attempts. Please wait a moment and try again.");
+        break;
+      case "auth/network-request-failed":
+        setError("Network error. Check your connection and try again.");
+        break;
+      default:
+        setError("Could not sign in. Please try again.");
+    }
+  } finally {
+    if (loginBtn) loginBtn.disabled = false;
+  }
+});

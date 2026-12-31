@@ -1,5 +1,5 @@
-import { translatePage }
-from "./translator.js";
+import { translatePage } from "./translator.js";
+import { escapeHtml, showToast } from "./ui.js";
 import { db, auth } from "./firebase-config.js";
 
 import {
@@ -16,292 +16,258 @@ import {
 
 translatePage();
 
-const historyList =
-document.getElementById("historyList");
-
-const totalScans =
-document.getElementById("totalScans");
-
-const totalChats =
-document.getElementById("totalChats");
-
-const mostMedicine =
-document.getElementById("mostMedicine");
-
-const lastScan =
-document.getElementById("lastScan");
-
-const filterButtons =
-document.querySelectorAll(".filter-btn");
+const historyList = document.getElementById("historyList");
+const totalScans = document.getElementById("totalScans");
+const totalChats = document.getElementById("totalChats");
+const mostMedicine = document.getElementById("mostMedicine");
+const lastScan = document.getElementById("lastScan");
+const searchInput = /** @type {HTMLInputElement|null} */ (
+    document.getElementById("historySearch")
+);
+const filterButtons = document.querySelectorAll(".filter-btn");
 
 let currentFilter = "all";
+let searchTerm = "";
+let visibleLimit = 20;
+
+const PAGE_SIZE = 20;
+
+/** @type {{id: string, medicineName: string, at: any}[]} */
+let allScans = [];
+
+/** @param {any} value @returns {Date|null} */
+function toDate(value) {
+    if (!value) return null;
+    if (typeof value.toDate === "function") return value.toDate();
+    if (value instanceof Date) return value;
+    return null;
+}
+
+// ==============================
+// Rendering
+// ==============================
+
+function renderList() {
+    if (!historyList) return;
+
+    const today = new Date();
+
+    const visible = allScans.filter((item) => {
+        const date = toDate(item.at);
+
+        if (searchTerm && !item.medicineName.toLowerCase().includes(searchTerm)) {
+            return false;
+        }
+
+        if (currentFilter === "today") {
+            return date !== null && date.toDateString() === today.toDateString();
+        }
+
+        if (currentFilter === "week") {
+            if (!date) return false;
+            const diff = (today.getTime() - date.getTime()) / (1000 * 60 * 60 * 24);
+            return diff <= 7;
+        }
+
+        return true;
+    });
+
+    if (visible.length === 0) {
+        const filtering = Boolean(searchTerm) || currentFilter !== "all";
+
+        historyList.innerHTML = `
+            <div class="empty-history">
+                <span class="empty-icon" aria-hidden="true">📭</span>
+                <h3>${filtering ? "No matching scans" : "No Scan History"}</h3>
+                <p>${
+                    filtering
+                        ? "Try another filter or clear your search."
+                        : "Scan your first medicine to build your history."
+                }</p>
+                ${
+                    filtering
+                        ? '<button type="button" class="btn btn-ghost" id="clearFiltersBtn">Clear filters</button>'
+                        : '<a class="btn btn-primary" href="scan.html">Scan a medicine</a>'
+                }
+            </div>`;
+
+        document.getElementById("clearFiltersBtn")?.addEventListener("click", () => {
+            searchTerm = "";
+            currentFilter = "all";
+            if (searchInput) searchInput.value = "";
+            filterButtons.forEach((btn) =>
+                btn.classList.toggle("active", btn.getAttribute("data-filter") === "all")
+            );
+            renderList();
+        });
+
+        return;
+    }
+
+    const shown = visible.slice(0, visibleLimit);
+
+    historyList.innerHTML =
+        shown
+            .map((item) => {
+                const date = toDate(item.at);
+                const time = date ? date.toLocaleString() : "Recently";
+
+                return `
+            <div class="history-card" role="button" tabindex="0" data-name="${escapeHtml(
+                item.medicineName
+            )}">
+                <h3>💊 ${escapeHtml(item.medicineName)}</h3>
+                <p>🕒 ${escapeHtml(time)}</p>
+            </div>`;
+            })
+            .join("") +
+        (visible.length > shown.length
+            ? `<div class="load-more-wrap">
+                <p class="load-more-info">Showing ${shown.length} of ${visible.length} scans</p>
+                <button type="button" class="btn btn-ghost" id="loadMoreBtn">Show more</button>
+               </div>`
+            : "");
+
+    document.getElementById("loadMoreBtn")?.addEventListener("click", () => {
+        visibleLimit += PAGE_SIZE;
+        renderList();
+    });
+
+    /** @type {NodeListOf<HTMLElement>} */ (
+        historyList.querySelectorAll(".history-card")
+    ).forEach((card) => {
+        const open = () => {
+            const name = card.getAttribute("data-name");
+            if (!name) return;
+            localStorage.setItem("medicineName", name);
+            localStorage.setItem("medicineId", "unknown");
+            window.location.href = "result.html";
+        };
+
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                open();
+            }
+        });
+    });
+}
+
+function renderAnalytics() {
+    if (!totalScans) return;
+
+    totalScans.textContent = String(allScans.length);
+
+    const counts = new Map();
+
+    allScans.forEach((item) => {
+        counts.set(item.medicineName, (counts.get(item.medicineName) || 0) + 1);
+    });
+
+    let medicine = "-";
+    let highest = 0;
+
+    counts.forEach((count, name) => {
+        if (count > highest) {
+            highest = count;
+            medicine = name;
+        }
+    });
+
+    if (mostMedicine) mostMedicine.textContent = medicine;
+
+    const latestDate = toDate(allScans[0]?.at);
+    if (lastScan) lastScan.textContent = latestDate ? latestDate.toLocaleString() : "-";
+}
 
 // ==============================
 // Load History
 // ==============================
 
-async function loadHistory(user){
-
-    historyList.innerHTML="";
-
-    const historyQuery=query(
-
-        collection(db,"history"),
-
-        where("uid","==",user.uid),
-
-        orderBy("scannedAt","desc")
-
-    );
-
-    const historySnap=
-    await getDocs(historyQuery);
-
-    totalScans.textContent=
-    historySnap.size;
-
-    const counts={};
-
-    const today=
-    new Date();
-
-    // ---------- Empty ----------
-
-    if(historySnap.empty){
-
-        historyList.innerHTML=`
-
-        <div class="empty-history">
-
-            <h1>📭</h1>
-
-            <h3>
-
-                No Scan History
-
-            </h3>
-
-            <p>
-
-                Scan your first medicine.
-
-            </p>
-
-        </div>
-
-        `;
-
-        mostMedicine.textContent="-";
-
-        lastScan.textContent="-";
-
+/** @param {any} user */
+async function loadHistory(user) {
+    if (historyList) {
+        historyList.innerHTML = `
+            <div class="skeleton" style="height:76px"></div>
+            <div class="skeleton" style="height:76px"></div>`;
     }
 
-    // ---------- Cards ----------
+    try {
+        const historySnap = await getDocs(
+            query(
+                collection(db, "history"),
+                where("uid", "==", user.uid),
+                orderBy("scannedAt", "desc")
+            )
+        );
 
-    historySnap.forEach(doc=>{
-
-        const data=
-        doc.data();
-
-        const date=
-        data.scannedAt?.toDate();
-
-        let show=true;
-
-        if(currentFilter==="today"){
-
-            show=
-            date &&
-            date.toDateString()===
-            today.toDateString();
-
+        allScans = [];
+        historySnap.forEach((/** @type {any} */ snap) => {
+            const data = snap.data();
+            allScans.push({
+                id: snap.id,
+                medicineName: data.medicineName || "Unknown medicine",
+                at: data.scannedAt ?? null,
+            });
+        });
+    } catch (error) {
+        console.error("History load failed:", error);
+        allScans = [];
+        if (historyList) {
+            historyList.innerHTML = `
+                <div class="empty-history">
+                    <span class="empty-icon" aria-hidden="true">⚠️</span>
+                    <h3>Could not load history</h3>
+                    <p>Please check your connection and try again.</p>
+                    <button type="button" class="btn btn-primary" id="retryHistory">Retry</button>
+                </div>`;
+            document.getElementById("retryHistory")?.addEventListener("click", () => {
+                loadHistory(user);
+            });
         }
-
-        else if(currentFilter==="week"){
-
-            const diff=
-
-            (today-date)/(1000*60*60*24);
-
-            show=
-            diff<=7;
-
-        }
-
-        if(!show){
-
-            return;
-
-        }
-
-        counts[data.medicineName]=
-        (counts[data.medicineName]||0)+1;
-
-        const time=
-        date
-        ? date.toLocaleString()
-        : "Recently";
-
-        historyList.innerHTML+=`
-
-        <div
-        class="history-card"
-        data-name="${data.medicineName}">
-
-            <h3>
-
-                💊 ${data.medicineName}
-
-            </h3>
-
-            <p>
-
-                🕒 ${time}
-
-            </p>
-
-        </div>
-
-        `;
-
-    });
-
-    // ---------- Most Scanned ----------
-
-    let highest=0;
-
-    let medicine="-";
-
-    for(const key in counts){
-
-        if(counts[key]>highest){
-
-            highest=
-            counts[key];
-
-            medicine=
-            key;
-
-        }
-
+        showToast("Could not load your scan history.", "error");
     }
 
-    mostMedicine.textContent=
-    medicine;
+    renderAnalytics();
+    renderList();
 
-    // ---------- Last Scan ----------
-
-    if(historySnap.docs.length){
-
-        const latest=
-        historySnap.docs[0].data();
-
-        const latestDate=
-        latest.scannedAt?.toDate();
-
-        lastScan.textContent=
-        latestDate
-        ? latestDate.toLocaleString()
-        : "-";
-
+    try {
+        const chatSnap = await getDocs(
+            query(collection(db, "chatHistory"), where("uid", "==", user.uid))
+        );
+        if (totalChats) totalChats.textContent = String(chatSnap.size);
+    } catch (error) {
+        console.error("Chat count failed:", error);
     }
-
-    // ---------- Click Card ----------
-
-    document
-    .querySelectorAll(".history-card")
-    .forEach(card=>{
-
-        card.onclick=()=>{
-
-            localStorage.setItem(
-
-                "medicineName",
-
-                card.dataset.name
-
-            );
-
-            localStorage.setItem(
-
-                "medicineId",
-
-                "unknown"
-
-            );
-
-            window.location.href=
-            "result.html";
-
-        };
-
-    });
-
-    // ---------- AI Chats ----------
-
-    const chatQuery=query(
-
-        collection(db,"chatHistory"),
-
-        where("uid","==",user.uid)
-
-    );
-
-    const chatSnap=
-    await getDocs(chatQuery);
-
-    totalChats.textContent=
-    chatSnap.size;
-
 }
 
 // ==============================
 // Auth
 // ==============================
 
-onAuthStateChanged(auth,user=>{
-
-    if(user){
-
+onAuthStateChanged(auth, (/** @type {any} */ user) => {
+    if (user) {
         loadHistory(user);
-
+    } else {
+        window.location.href = "login.html";
     }
-
-    else{
-
-        window.location.href=
-        "login.html";
-
-    }
-
 });
 
 // ==============================
-// Filters
+// Filters & search
 // ==============================
 
-filterButtons.forEach(btn=>{
-
-    btn.onclick=()=>{
-
-        filterButtons.forEach(button=>{
-
-            button.classList.remove("active");
-
-        });
-
+filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+        filterButtons.forEach((button) => button.classList.remove("active"));
         btn.classList.add("active");
+        currentFilter = btn.getAttribute("data-filter") || "all";
+        renderList();
+    });
+});
 
-        currentFilter=
-        btn.dataset.filter;
-
-        if(auth.currentUser){
-
-            loadHistory(auth.currentUser);
-
-        }
-
-    };
-
+searchInput?.addEventListener("input", () => {
+    searchTerm = searchInput.value.trim().toLowerCase();
+    renderList();
 });

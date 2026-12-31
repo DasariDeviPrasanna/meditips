@@ -1,31 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meditips - Know Your Medicines</title>
+    <meta name="description"
+        content="Meditips helps you scan medicine strips and understand uses, side effects, diet advice and warnings in your language — free educational health information.">
+    <meta name="theme-color" content="#2563eb">
+    <title>Meditips — Know Your Medicines Instantly</title>
+    <link rel="icon" href="assets/logo.png" type="image/png">
     <link rel="stylesheet" href="css/common.css">
     <link rel="stylesheet" href="css/index.css">
 </head>
-</head>     
-</head>
 
-</head>
 <body>
+<script>
+    try {
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+    } catch (e) { /* storage unavailable */ }
+</script>
 
-<nav>
-    <nav class="navbar">
-    <img src="../assets/logo.png" alt="Meditips Logo" class="logo">
-</nav>
-
-    <a href="pages/login.html">
-        <button class="nav-btn">Get Started</button>
+<nav class="navbar" aria-label="Main navigation">
+    <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="" class="logo">
+        <span class="brand-name">Meditips</span>
     </a>
+
+    <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="pages/login.html" class="nav-link-btn">Sign in</a>
+        <a href="pages/signup.html" class="nav-btn">Get Started</a>
+    </div>
 </nav>
 
-<section class="hero">
-
+<header class="hero">
     <div class="hero-content">
+        <span class="hero-badge">📷 AI-powered medicine scanner</span>
 
         <h1>
             Know Your Medicines
@@ -33,48 +46,116 @@
         </h1>
 
         <p>
-            Upload a medicine image and get
-            uses, side effects, diet suggestions,
-            and explanations in your language.
+            Upload a medicine image and get uses, side effects, diet suggestions
+            and clear explanations in your language — with reminders that this is
+            educational information, not a prescription.
         </p>
 
-        <a href="pages/login.html">
-            <button class="primary-btn">
-                Start Scanning
-            </button>
-        </a>
+        <div class="hero-actions">
+            <a href="pages/signup.html">
+                <button class="primary-btn" type="button">Start Scanning</button>
+            </a>
 
+            <a href="pages/login.html">
+                <button class="secondary-btn" type="button">I already have an account</button>
+            </a>
+        </div>
+
+        <ul class="hero-points">
+            <li>✔ Free to use</li>
+            <li>✔ English · తెలుగు · हिन्दी</li>
+            <li>✔ No medical advice claimed</li>
+        </ul>
     </div>
+</header>
 
-</section>
+<main>
 
-<section class="features">
+    <section class="features" id="features" aria-label="Features">
 
-    <div class="card">
-        <h3>📷 Scan Medicine</h3>
-        <p>Identify medicines from photos.</p>
-    </div>
+        <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">📷</div>
+            <h3>Scan Medicine</h3>
+            <p>Identify medicines from a photo of the strip or packaging in seconds.</p>
+        </article>
 
-    <div class="card">
-        <h3>🌐 Multi Language</h3>
-        <p>Telugu, English and Hindi support.</p>
-    </div>
+        <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">🌐</div>
+            <h3>Multi Language</h3>
+            <p>Telugu, English and Hindi support for content and the AI assistant.</p>
+        </article>
 
-    <div class="card">
-        <h3>🥗 Diet Suggestions</h3>
-        <p>Get food recommendations.</p>
-    </div>
+        <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">🥗</div>
+            <h3>Diet Suggestions</h3>
+            <p>See general food guidance and common side effects to watch for.</p>
+        </article>
 
-    <div class="card">
-        <h3>📜 History</h3>
-        <p>Access previous scans anytime.</p>
-    </div>
+        <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">🤖</div>
+            <h3>Ask the AI Assistant</h3>
+            <p>Follow-up questions about your scanned medicine, answered conversationally.</p>
+        </article>
 
-</section>
+        <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">❤️</div>
+            <h3>Saved Favorites</h3>
+            <p>Bookmark medicines you look up often and reopen them in one tap.</p>
+        </article>
+
+        <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">📜</div>
+            <h3>Scan History</h3>
+            <p>Every scan is saved with analytics so you can revisit it anytime.</p>
+        </article>
+
+    </section>
+
+    <section class="how-it-works" id="how-it-works" aria-label="How it works">
+
+        <h2>How Meditips works</h2>
+
+        <ol class="steps">
+            <li class="card step">
+                <span class="step-number">1</span>
+                <h3>Create your account</h3>
+                <p>Sign up with email or Google in a few seconds.</p>
+            </li>
+
+            <li class="card step">
+                <span class="step-number">2</span>
+                <h3>Scan the medicine</h3>
+                <p>Take a clear photo of the strip or box — we read the name.</p>
+            </li>
+
+            <li class="card step">
+                <span class="step-number">3</span>
+                <h3>Understand it</h3>
+                <p>Get uses, side effects, diet tips and warnings in your language.</p>
+            </li>
+        </ol>
+
+        <div class="disclaimer card">
+            <strong>⚠️ Important:</strong>
+            Meditips provides general educational health information only. It is not a
+            substitute for a doctor, pharmacist or emergency care, and it never recommends
+            changing a prescribed medicine or dosage. Always consult a qualified
+            healthcare professional.
+        </div>
+
+    </section>
+
+</main>
 
 <footer>
-    Made with ❤️ for families
+    <p>Made with ❤️ for families</p>
+    <p class="footer-note">© <span id="year">2026</span> Meditips · Educational information only, not medical advice.</p>
 </footer>
-<script type="module" src="../js/darkmode.js"></script>
+
+<script type="module" src="js/darkmode.js"></script>
+<script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+</script>
 </body>
+
 </html>

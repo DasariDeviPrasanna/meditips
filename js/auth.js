@@ -1,5 +1,5 @@
-import { translatePage }
-from "./translator.js";
+import { translatePage } from "./translator.js";
+import { showToast } from "./ui.js";
 import {
   auth,
   provider,
@@ -12,77 +12,51 @@ import {
 
 import {
   doc,
-  setDoc
+  setDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 translatePage();
 
-const loginBtn =
-document.getElementById(
-  "googleLoginBtn"
+const googleBtn = /** @type {HTMLButtonElement|null} */ (
+  document.getElementById("googleLoginBtn")
 );
 
-loginBtn?.addEventListener(
-  "click",
-  async () => {
+googleBtn?.addEventListener("click", async () => {
+  googleBtn.disabled = true;
 
-    try {
+  try {
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
 
-      const result =
-        await signInWithPopup(
-          auth,
-          provider
-        );
+    await setDoc(
+      doc(db, "users", user.uid),
+      {
+        uid: user.uid,
+        name: user.displayName,
+        email: user.email,
+        photo: user.photoURL,
+        provider: "Google",
+        lastLoginAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
 
-      const user =
-        result.user;
+    showToast("Welcome back!", "success");
+    window.location.href = "dashboard.html";
+  } catch (error) {
+    console.error("Google sign-in failed:", /** @type {any} */ (error)?.code);
 
-      await setDoc(
-        doc(
-          db,
-          "users",
-          user.uid
-        ),
-        {
-          uid:
-            user.uid,
+    const code = /** @type {any} */ (error)?.code;
 
-          name:
-            user.displayName,
-
-          email:
-            user.email,
-
-          photo:
-            user.photoURL,
-
-          createdAt:
-            new Date()
-              .toISOString()
-        }
-      );
-
-      console.log(
-        "User Saved:",
-        user
-      );
-
-      window.location.href =
-        "dashboard.html";
-
+    if (code === "auth/popup-closed-by-user") {
+      showToast("Sign-in was cancelled.", "info");
+    } else if (code === "auth/network-request-failed") {
+      showToast("Network error. Check your connection.", "error");
+    } else {
+      showToast("Google sign-in failed. Please try again.", "error");
     }
-
-    catch(error) {
-
-      console.error(
-        error
-      );
-
-      alert(
-        error.message
-      );
-
-    }
-
+  } finally {
+    googleBtn.disabled = false;
   }
-);
+});

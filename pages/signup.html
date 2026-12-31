@@ -4,270 +4,269 @@
 <head>
 
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Create a free Meditips account to scan medicines and save your favorites.">
+<meta name="theme-color" content="#2563eb">
 
-<title>Sign Up - Meditips</title>
+<title>Sign Up | Meditips</title>
 
-<link rel="stylesheet"
-href="../css/common.css">
+<link rel="icon" href="../assets/logo.png" type="image/png">
+<link rel="stylesheet" href="../css/common.css">
 
 <style>
-
-body{
-
-margin:0;
-font-family:Arial,Helvetica,sans-serif;
-background:#f4f8fb;
-
-display:flex;
-justify-content:center;
-align-items:center;
-
-height:100vh;
-
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background:
+        radial-gradient(900px 420px at 50% -10%, rgba(37, 99, 235, 0.14), transparent 65%),
+        var(--bg);
 }
 
-.signup-card{
-
-width:380px;
-
-background:white;
-
-padding:35px;
-
-border-radius:20px;
-
-box-shadow:0 10px 30px rgba(0,0,0,.1);
-
-text-align:center;
-
+.signup-card {
+    width: min(420px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 34px 30px;
+    border-radius: 24px;
+    box-shadow: var(--shadow-md);
+    text-align: center;
 }
 
-.logo{
-
-font-size:55px;
-
+.signup-logo {
+    width: 78px;
+    height: 78px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
 }
 
-.input{
-
-margin-top:15px;
-text-align:left;
-
+.signup-card h2 {
+    font-size: 26px;
+    color: var(--text);
+    margin-bottom: 4px;
 }
 
-.input label{
-
-display:block;
-font-weight:bold;
-margin-bottom:6px;
-
+.signup-card > p {
+    color: var(--text-soft);
+    font-size: 15px;
+    margin-bottom: 18px;
 }
 
-.input input{
-
-width:100%;
-padding:12px;
-
-border-radius:10px;
-
-border:1px solid #ccc;
-
-font-size:15px;
-
-box-sizing:border-box;
-
+.field {
+    margin-top: 14px;
+    text-align: left;
 }
 
-.signup-btn{
-
-margin-top:20px;
-
-width:100%;
-
-padding:13px;
-
-border:none;
-
-background:#2563eb;
-
-color:white;
-
-font-size:16px;
-
-border-radius:10px;
-
-cursor:pointer;
-
+.field label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: var(--text);
 }
 
-.google-btn{
-
-margin-top:15px;
-
-width:100%;
-
-padding:13px;
-
-background:white;
-
-border:1px solid #ddd;
-
-border-radius:10px;
-
-cursor:pointer;
-
-font-size:15px;
-
+.field input {
+    width: 100%;
 }
 
-.divider{
-
-margin:20px 0;
-color:#777;
-
+.form-message {
+    color: var(--danger);
+    font-size: 13.5px;
+    min-height: 18px;
+    margin-top: 12px;
+    text-align: left;
 }
 
-.login{
-
-margin-top:20px;
-
+.signup-btn {
+    margin-top: 14px;
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
 }
 
-.login a{
-
-text-decoration:none;
-color:#2563eb;
-font-weight:bold;
-
+.google-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 13px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
+.google-btn:hover {
+    background: var(--surface-2);
+    transform: translateY(-1px);
+}
+
+.google-btn:disabled,
+.signup-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.divider {
+    margin: 18px 0;
+    color: var(--text-soft);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    width: 34%;
+    height: 1px;
+    background: var(--border);
+}
+
+.login {
+    margin-top: 18px;
+    font-size: 14.5px;
+    color: var(--text-soft);
+}
+
+.login a {
+    text-decoration: none;
+    color: var(--brand);
+    font-weight: 700;
+}
+
+.back-home {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 13.5px;
+    color: var(--text-soft);
+    text-decoration: none;
+}
+
+.back-home:hover {
+    color: var(--brand);
+}
 </style>
 
 </head>
 
 <body>
+<script>
+    try {
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+    } catch (e) { /* storage unavailable */ }
+</script>
 
-<div class="signup-card">
+<form class="signup-card" id="signupForm" novalidate>
 
-<div class="logo">
+    <img class="signup-logo" src="../assets/logo.png" alt="Meditips logo">
 
-💊
+    <h2>Create Account</h2>
 
-</div>
+    <p>Join Meditips — it's free</p>
 
-<h2>
+    <div class="field">
 
-Create Account
+        <label for="name">Full Name</label>
 
-</h2>
+        <input
+        class="input"
+        type="text"
+        id="name"
+        name="name"
+        autocomplete="name"
+        placeholder="Enter your name"
+        minlength="2"
+        maxlength="60"
+        required>
 
-<p>
+    </div>
 
-Join Meditips today
+    <div class="field">
 
-</p>
+        <label for="email">Email</label>
 
-<div class="input">
+        <input
+        class="input"
+        type="email"
+        id="email"
+        name="email"
+        autocomplete="email"
+        placeholder="you@example.com"
+        required>
 
-<label>
+    </div>
 
-Full Name
+    <div class="field">
 
-</label>
+        <label for="password">Password</label>
 
-<input
-type="text"
-id="name"
-placeholder="Enter your name">
+        <input
+        class="input"
+        type="password"
+        id="password"
+        name="password"
+        autocomplete="new-password"
+        placeholder="At least 6 characters"
+        minlength="6"
+        required>
 
-</div>
+    </div>
 
-<div class="input">
+    <div class="field">
 
-<label>
+        <label for="confirmPassword">Confirm Password</label>
 
-Email
+        <input
+        class="input"
+        type="password"
+        id="confirmPassword"
+        name="confirmPassword"
+        autocomplete="new-password"
+        placeholder="Repeat your password"
+        minlength="6"
+        required>
 
-</label>
+    </div>
 
-<input
-type="email"
-id="email"
-placeholder="Enter your email">
+    <div class="form-message" id="signupError" role="alert" aria-live="polite"></div>
 
-</div>
+    <button class="btn btn-primary signup-btn" id="signupBtn" type="submit">
 
-<div class="input">
+        Create Account
 
-<label>
+    </button>
 
-Password
+    <div class="divider">OR</div>
 
-</label>
+    <button class="google-btn" id="googleLoginBtn" type="button">
 
-<input
-type="password"
-id="password"
-placeholder="Create password">
+        Continue with Google
 
-</div>
+    </button>
 
-<div class="input">
+    <div class="login">
 
-<label>
+        Already have an account? <a href="login.html">Login</a>
 
-Confirm Password
+    </div>
 
-</label>
+    <a class="back-home" href="../index.html">← Back to home</a>
 
-<input
-type="password"
-id="confirmPassword"
-placeholder="Confirm password">
+</form>
 
-</div>
+<script type="module" src="../js/signup.js"></script>
+<script type="module" src="../js/auth.js"></script>
 
-<button
-class="signup-btn"
-id="signupBtn">
-
-Create Account
-
-</button>
-
-<div class="divider">
-
-OR
-
-</div>
-
-<button
-class="google-btn"
-id="googleLoginBtn">
-
-Continue with Google
-
-</button>
-
-<div class="login">
-
-Already have an account?
-
-<a href="login.html">
-
-Login
-
-</a>
-
-</div>
-
-</div>
-
-<script
-type="module"
-src="../js/signup.js"></script>
 </body>
 
 </html>

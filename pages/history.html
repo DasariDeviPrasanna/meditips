@@ -19,9 +19,20 @@ href="../css/history.css">
 <link rel="stylesheet"
 href="../css/navbar.css">
 
+<meta name="description" content="Your medicine scan history, filters and analytics.">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="../assets/logo.png" type="image/png">
+
 </head>
 
 <body>
+<script>
+    try {
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+    } catch (e) { /* storage unavailable */ }
+</script>
 
 <div class="history-page">
 
@@ -122,6 +133,17 @@ href="../css/navbar.css">
         </div>
 
     </div>
+    <div class="history-search">
+
+        <input
+        type="search"
+        id="historySearch"
+        class="input"
+        placeholder="🔍 Search your scans by medicine name..."
+        aria-label="Search scan history">
+
+    </div>
+
     <div class="history-filters">
 
     <button class="filter-btn active" data-filter="all">

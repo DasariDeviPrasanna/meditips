@@ -1,5 +1,5 @@
-import { translatePage }
-from "./translator.js";
+import { translatePage } from "./translator.js";
+import { showToast } from "./ui.js";
 import { auth, db } from "./firebase-config.js";
 import {
     addDoc,
@@ -14,209 +14,167 @@ import {
 
 translatePage();
 
-async function loadMedicine() {
+const FALLBACK_DISCLAIMER =
+    "Educational information only — not a diagnosis or prescription. Ask your doctor or pharmacist about your specific medicine.";
 
-    const medicineName =
-    localStorage.getItem("medicineName");
+/** @param {string} id @param {string} text */
+function setText(id, text) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = text;
+}
+
+async function loadMedicine() {
+    const medicineName = localStorage.getItem("medicineName");
 
     if (!medicineName) {
-
-        alert("Medicine not found.");
-
+        showToast("Choose a medicine first.", "error");
         window.location.href = "scan.html";
-
         return;
-
     }
+
+    setText("medicineName", medicineName);
 
     try {
-
-        const response =
-        await fetch("/api/medicineinfo", {
-
+        const response = await fetch("/api/medicineinfo", {
             method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-
-                medicineName
-
-            })
-
+                medicineName,
+                language: localStorage.getItem("language") || "en",
+            }),
         });
 
-        const data =
-        await response.json();
+        const data = await response.json().catch(() => ({}));
 
-        document.getElementById("medicineName").textContent =
-        medicineName;
+        if (!response.ok && !data.uses) {
+            throw new Error(data.error || `Request failed (${response.status})`);
+        }
 
-        document.getElementById("uses").textContent =
-        data.uses || "Not Available";
-
-        document.getElementById("telugu").textContent =
-        data.teluguExplanation || "అందుబాటులో లేదు";
-
-        document.getElementById("sideEffects").textContent =
-        data.sideEffects || "Not Available";
-
-        document.getElementById("diet").textContent =
-        data.diet || "Not Available";
-
-        document.getElementById("dosage").textContent =
-        data.dosage || "Consult your doctor.";
-
-        document.getElementById("warnings").textContent =
-        data.warnings || "Follow your doctor's advice.";
-
-    }
-
-    catch(error){
-
+        setText("uses", data.uses || "Not Available");
+        setText("telugu", data.teluguExplanation || "అందుబాటులో లేదు");
+        setText("sideEffects", data.sideEffects || "Not Available");
+        setText("diet", data.diet || "Not Available");
+        setText("dosage", data.dosage || "Consult your doctor.");
+        setText("warnings", data.warnings || "Follow your doctor's advice.");
+        setText("medicineDisclaimer", data.disclaimer || FALLBACK_DISCLAIMER);
+    } catch (error) {
         console.error(error);
-
-        alert("Unable to load medicine information.");
-
+        ["uses", "telugu", "sideEffects", "diet", "dosage", "warnings"].forEach(
+            (id) => setText(id, "Information could not be loaded right now.")
+        );
+        showToast("Unable to load medicine information.", "error");
     }
-
 }
 
 loadMedicine();
 
 // ❤️ Favorite
 
-const favoriteBtn = document.getElementById("favoriteBtn");
+const favoriteBtn = /** @type {HTMLButtonElement|null} */ (
+    document.getElementById("favoriteBtn")
+);
 
 async function checkFavorite() {
-
-    if (!auth.currentUser) return;
-
-    const medicineName = localStorage.getItem("medicineName");
-
-    const q = query(
-        collection(db, "favorites"),
-        where("uid", "==", auth.currentUser.uid),
-        where("medicineName", "==", medicineName)
-    );
-
-    const snap = await getDocs(q);
-
-    if (!snap.empty) {
-
-        favoriteBtn.innerHTML = "💔 Remove Favorite";
-        favoriteBtn.dataset.docId = snap.docs[0].id;
-
-    } else {
-
-        favoriteBtn.innerHTML = "❤️ Save to Favorites";
-
-    }
-
-}
-
-auth.onAuthStateChanged(async (user) => {
-
-    if (user) {
-
-        await checkFavorite();
-
-    }
-
-});
-
-favoriteBtn?.addEventListener("click", async () => {
-
-    if (!auth.currentUser) {
-
-        alert("Please login first.");
-
-        return;
-
-    }
+    if (!auth.currentUser || !favoriteBtn) return;
 
     const medicineName = localStorage.getItem("medicineName");
 
     try {
-
-        if (favoriteBtn.dataset.docId) {
-
-            await deleteDoc(
-                doc(db, "favorites", favoriteBtn.dataset.docId)
-            );
-
-            favoriteBtn.innerHTML = "❤️ Save to Favorites";
-
-            delete favoriteBtn.dataset.docId;
-
-            alert("Removed from Favorites");
-
-        } else {
-
-            const ref = await addDoc(
+        const snap = await getDocs(
+            query(
                 collection(db, "favorites"),
-                {
-                    uid: auth.currentUser.uid,
-                    medicineName,
-                    savedAt: serverTimestamp()
-                }
-            );
+                where("uid", "==", auth.currentUser.uid),
+                where("medicineName", "==", medicineName)
+            )
+        );
 
-            favoriteBtn.dataset.docId = ref.id;
-
-            favoriteBtn.innerHTML = "💔 Remove Favorite";
-
-            alert("Added to Favorites");
-
+        if (!snap.empty) {
+            favoriteBtn.textContent = "💔 Remove Favorite";
+            favoriteBtn.dataset.docId = snap.docs[0].id;
+        } else {
+            favoriteBtn.textContent = "❤️ Save to Favorites";
         }
-
     } catch (error) {
-
-        console.error(error);
-
-        alert("Unable to update favorites.");
-
+        console.error("Favorite check failed:", error);
     }
+}
 
+auth.onAuthStateChanged((/** @type {any} */ user) => {
+    if (user) {
+        checkFavorite();
+    } else if (favoriteBtn) {
+        favoriteBtn.textContent = "❤️ Sign in to save";
+    }
 });
 
+favoriteBtn?.addEventListener("click", async () => {
+    if (!auth.currentUser) {
+        showToast("Please sign in to save favorites.", "error");
+        window.location.href = "login.html";
+        return;
+    }
+
+    const medicineName = localStorage.getItem("medicineName");
+    if (!medicineName) return;
+
+    favoriteBtn.disabled = true;
+
+    try {
+        if (favoriteBtn.dataset.docId) {
+            await deleteDoc(doc(db, "favorites", favoriteBtn.dataset.docId));
+            delete favoriteBtn.dataset.docId;
+            favoriteBtn.textContent = "❤️ Save to Favorites";
+            showToast("Removed from favorites", "success");
+        } else {
+            const ref = await addDoc(collection(db, "favorites"), {
+                uid: auth.currentUser.uid,
+                medicineName,
+                savedAt: serverTimestamp(),
+            });
+
+            favoriteBtn.dataset.docId = ref.id;
+            favoriteBtn.textContent = "💔 Remove Favorite";
+            showToast("Saved to favorites", "success");
+        }
+    } catch (error) {
+        console.error("Favorite update failed:", error);
+        showToast("Unable to update favorites.", "error");
+    } finally {
+        favoriteBtn.disabled = false;
+    }
+});
 
 // 🤖 AI
 
-const askAiBtn =
-document.getElementById("askAiBtn");
+const askAiBtn = document.getElementById("askAiBtn");
 
-askAiBtn?.addEventListener("click",()=>{
-
-    window.location.href="assistant.html";
-
-});
-const shareBtn =
-document.getElementById("shareBtn");
-
-shareBtn?.addEventListener("click",async()=>{
-
-const medicineName =
-localStorage.getItem("medicineName");
-
-if(navigator.share){
-
-await navigator.share({
-
-title:"Meditips",
-
-text:`Check this medicine: ${medicineName}`
-
+askAiBtn?.addEventListener("click", () => {
+    window.location.href = "assistant.html";
 });
 
-}else{
+// 📤 Share
 
-navigator.clipboard.writeText(medicineName);
+const shareBtn = document.getElementById("shareBtn");
 
-alert("Medicine name copied!");
+shareBtn?.addEventListener("click", async () => {
+    const medicineName = localStorage.getItem("medicineName");
+    if (!medicineName) return;
 
-}
+    const text = `Check this medicine on Meditips: ${medicineName}`;
 
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: "Meditips", text });
+            return;
+        } catch {
+            // User dismissed the share sheet — fall back to copying.
+        }
+    }
+
+    try {
+        await navigator.clipboard.writeText(medicineName);
+        showToast("Medicine name copied to clipboard", "success");
+    } catch {
+        showToast(`Medicine: ${medicineName}`, "info");
+    }
 });

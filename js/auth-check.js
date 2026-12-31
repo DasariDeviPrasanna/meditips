@@ -10,7 +10,7 @@ from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 translatePage();
 onAuthStateChanged(
   auth,
-  (user) => {
+  (/** @type {any} */ user) => {
 
     if (user) {
 
