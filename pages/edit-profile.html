@@ -3,7 +3,13 @@
 
 <head>
 
-<title>Edit Profile</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+
+<title>Edit Profile | Meditips</title>
+
+<link rel="icon" href="../assets/logo.png" type="image/png">
 
 <link rel="stylesheet"
 href="../css/common.css">
@@ -11,9 +17,18 @@ href="../css/common.css">
 <link rel="stylesheet"
 href="../css/edit-profile.css">
 
+<meta name="description" content="Edit your Meditips name and profile photo.">
+
 </head>
 
 <body>
+<script>
+    try {
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+    } catch (e) { /* storage unavailable */ }
+</script>
 
 <div class="edit-page">
 
@@ -65,7 +80,7 @@ class="change-photo-btn">
 
 </button>
 
-<label>
+<label for="editName">
 
 Full Name
 
@@ -75,9 +90,19 @@ Full Name
 
 id="editName"
 
-type="text">
+name="editName"
 
-<label>
+type="text"
+
+minlength="2"
+
+maxlength="60"
+
+required>
+
+<p class="field-error" id="editNameError" role="alert"></p>
+
+<label for="editEmail">
 
 Email
 
@@ -87,7 +112,13 @@ Email
 
 id="editEmail"
 
-readonly>
+name="editEmail"
+
+type="email"
+
+readonly
+
+aria-readonly="true">
 
 <button
 

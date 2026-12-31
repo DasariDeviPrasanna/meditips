@@ -19,11 +19,24 @@
     <link rel="stylesheet"
         href="../css/navbar.css">
 
+<meta name="description" content="Educational information about your scanned medicine.">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="../assets/logo.png" type="image/png">
+
 </head>
 
 <body>
+<script>
+    try {
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+    } catch (e) { /* storage unavailable */ }
+</script>
 
 <div class="result-container">
+
+    <a class="back-link" href="scan.html">← Scan another medicine</a>
 
     <!-- Medicine Banner -->
 
@@ -56,6 +69,14 @@
     <!-- Action Buttons -->
 
     
+
+    <div class="result-disclaimer" role="note">
+        ⚠️ <strong>Educational information only.</strong>
+        <span id="medicineDisclaimer">
+            This is not a diagnosis or prescription. Do not start, stop or change any
+            medicine or dose based on this page — ask your doctor or pharmacist first.
+        </span>
+    </div>
 
     <!-- Uses -->
 

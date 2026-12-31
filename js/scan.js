@@ -1,3 +1,4 @@
+import { showToast } from "./ui.js";
 import { db, auth } from "./firebase-config.js";
 
 import {
@@ -8,212 +9,174 @@ import {
 
 // Elements
 
-const imageInput =
-document.getElementById("imageInput");
+const imageInput = /** @type {HTMLInputElement|null} */ (
+    document.getElementById("imageInput")
+);
+const previewImage = /** @type {HTMLElement|null} */ (
+    document.getElementById("previewImage")
+);
+const statusIcon = document.getElementById("statusIcon");
+const imageStatus = document.getElementById("imageStatus");
+const cameraBtn = document.getElementById("cameraBtn");
+const galleryBtn = document.getElementById("galleryBtn");
+const scanBtn = /** @type {HTMLButtonElement|null} */ (
+    document.getElementById("scanBtn")
+);
+const loadingOverlay = /** @type {HTMLElement|null} */ (
+    document.getElementById("loadingOverlay")
+);
+const loadingText = document.getElementById("loadingText");
 
-const previewImage =
-document.getElementById("previewImage");
-
-const statusIcon =
-document.getElementById("statusIcon");
-
-const imageStatus =
-document.getElementById("imageStatus");
-
-const cameraBtn =
-document.getElementById("cameraBtn");
-
-const galleryBtn =
-document.getElementById("galleryBtn");
-
-const scanBtn =
-document.getElementById("scanBtn");
-
-const loadingOverlay =
-document.getElementById("loadingOverlay");
-
-const loadingText =
-document.getElementById("loadingText");
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 // Camera
 
-cameraBtn.addEventListener("click",()=>{
-
-    imageInput.setAttribute(
-        "capture",
-        "environment"
-    );
-
-    imageInput.click();
-
+cameraBtn?.addEventListener("click", () => {
+    imageInput?.setAttribute("capture", "environment");
+    imageInput?.click();
 });
 
 // Gallery
 
-galleryBtn.addEventListener("click",()=>{
-
-    imageInput.removeAttribute(
-        "capture"
-    );
-
-    imageInput.click();
-
+galleryBtn?.addEventListener("click", () => {
+    imageInput?.removeAttribute("capture");
+    imageInput?.click();
 });
 
-// Preview
+/** @param {boolean} visible */
+function setLoading(visible) {
+    if (loadingOverlay) {
+        loadingOverlay.style.display = visible ? "flex" : "none";
+    }
+    if (scanBtn) scanBtn.disabled = visible;
+}
 
-imageInput.addEventListener("change",(event)=>{
+/** @param {string} text */
+function setLoadingText(text) {
+    if (loadingText) loadingText.textContent = text;
+}
 
-    const file =
-    event.target.files[0];
+/** @param {File} file */
+function showPreview(file) {
+    if (!previewImage) return;
 
-    if(!file) return;
+    previewImage.style.backgroundImage = `url(${JSON.stringify(
+        URL.createObjectURL(file)
+    )})`;
+    previewImage.classList.add("has-image");
 
-    previewImage.src =
-    URL.createObjectURL(file);
+    if (statusIcon) statusIcon.textContent = "✅";
+    if (imageStatus) imageStatus.textContent = "Ready to Scan";
+}
 
-    statusIcon.textContent =
-    "✅";
+// Preview + validation
 
-    imageStatus.textContent =
-    "Ready to Scan";
+imageInput?.addEventListener("change", (event) => {
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    const file = input.files?.[0];
 
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        showToast("Please choose an image file.", "error");
+        input.value = "";
+        return;
+    }
+
+    if (file.size > MAX_FILE_BYTES) {
+        showToast("Image is too large — please use a file under 10 MB.", "error");
+        input.value = "";
+        return;
+    }
+
+    showPreview(file);
 });
 
 // Convert Image
 
-function fileToBase64(file){
+/**
+ * @param {File} file
+ * @returns {Promise<string>}
+ */
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
 
-    return new Promise((resolve)=>{
-
-        const reader =
-        new FileReader();
-
-        reader.onload=()=>{
-
-            resolve(
-                reader.result.split(",")[1]
-            );
-
+        reader.onload = () => {
+            const result = String(reader.result || "");
+            const payload = result.includes(",") ? result.split(",")[1] : "";
+            if (payload) resolve(payload);
+            else reject(new Error("Could not read the image"));
         };
 
+        reader.onerror = () => reject(reader.error || new Error("Read failed"));
         reader.readAsDataURL(file);
-
     });
-
 }
 
 // Scan
 
-scanBtn.addEventListener("click",async()=>{
+scanBtn?.addEventListener("click", async () => {
+    const file = imageInput?.files?.[0];
 
-    const file =
-    imageInput.files[0];
-
-    if(!file){
-
-        alert("Please select a medicine image.");
-
+    if (!file) {
+        showToast("Please select a medicine image first.", "error");
         return;
-
     }
 
-    try{
+    try {
+        setLoading(true);
+        setLoadingText("🔍 Detecting Medicine...");
 
-        loadingOverlay.style.display =
-        "flex";
+        const base64 = await fileToBase64(file);
 
-        loadingText.textContent =
-        "🔍 Detecting Medicine...";
-
-        const base64 =
-        await fileToBase64(file);
-
-        const response =
-        await fetch("/api/scan",{
-
-            method:"POST",
-
-            headers:{
-                "Content-Type":"application/json"
-            },
-
-            body:JSON.stringify({
-
-                image:base64,
-
-                mimeType:file.type
-
-            })
-
+        const response = await fetch("/api/scan", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                image: base64,
+                mimeType: file.type,
+            }),
         });
 
-        const data =
-        await response.json();
+        const data = await response.json().catch(() => ({}));
 
-        if(!data.medicineName){
-
-            loadingOverlay.style.display =
-            "none";
-
-            alert("Medicine not detected.");
-
-            return;
-
-        }
-
-        loadingText.textContent =
-        "🧠 Preparing Medicine Report...";
-
-        localStorage.setItem(
-            "medicineName",
-            data.medicineName
-        );
-
-        if(auth.currentUser){
-
-            await addDoc(
-
-                collection(db,"history"),
-
-                {
-
-                    uid:
-                    auth.currentUser.uid,
-
-                    medicineName:
-                    data.medicineName,
-
-                    scannedAt:
-                    serverTimestamp()
-
-                }
-
+        if (!response.ok || !data.medicineName) {
+            setLoading(false);
+            showToast(
+                data.error === "No medicine name detected"
+                    ? "Couldn't read a medicine name — try a clearer photo."
+                    : data.error || "Medicine not detected. Please try again.",
+                "error"
             );
-
+            return;
         }
 
-        loadingText.textContent =
-        "✅ Opening Result...";
+        setLoadingText("🧠 Preparing Medicine Report...");
 
-        setTimeout(()=>{
+        localStorage.setItem("medicineName", data.medicineName);
 
-            window.location.href =
-            "result.html";
+        if (auth.currentUser) {
+            try {
+                await addDoc(collection(db, "history"), {
+                    uid: auth.currentUser.uid,
+                    medicineName: data.medicineName,
+                    scannedAt: serverTimestamp(),
+                });
+            } catch (error) {
+                // A failed history write should not block the result page.
+                console.error("Could not save scan to history:", error);
+            }
+        }
 
-        },700);
+        setLoadingText("✅ Opening Result...");
 
-    }
-
-    catch(error){
-
+        window.setTimeout(() => {
+            window.location.href = "result.html";
+        }, 700);
+    } catch (error) {
         console.error(error);
-
-        loadingOverlay.style.display =
-        "none";
-
-        alert("Scan failed. Please try again.");
-
+        setLoading(false);
+        showToast("Scan failed. Please try again.", "error");
     }
-
 });

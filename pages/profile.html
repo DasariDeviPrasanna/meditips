@@ -4,27 +4,28 @@
 <head>
 
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Your Meditips profile, preferences and privacy settings.">
+<meta name="theme-color" content="#2563eb">
 
 <title>Profile | Meditips</title>
 
-<link rel="stylesheet"
-href="../css/profile.css">
-
-<link rel="stylesheet"
-href="../css/edit-profile.css">
-
-<link rel="stylesheet"
-href="../css/navbar.css">
-
-<link rel="stylesheet"
-href="../css/common.css">
+<link rel="icon" href="../assets/logo.png" type="image/png">
+<link rel="stylesheet" href="../css/common.css">
+<link rel="stylesheet" href="../css/profile.css">
+<link rel="stylesheet" href="../css/edit-profile.css">
+<link rel="stylesheet" href="../css/navbar.css">
 
 </head>
 
 <body>
+<script>
+    try {
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+    } catch (e) { /* storage unavailable */ }
+</script>
 
 <div class="profile-page">
 
@@ -34,15 +35,11 @@ href="../css/common.css">
         id="profilePhoto"
         class="profile-image"
         src="https://ui-avatars.com/api/?name=User"
-        alt="Profile">
+        alt="Profile photo">
 
-        <h2 id="profileName">
-            User
-        </h2>
+        <h2 id="profileName">User</h2>
 
-        <p id="profileEmail">
-            user@gmail.com
-        </p>
+        <p id="profileEmail">user@gmail.com</p>
 
     </div>
 
@@ -64,79 +61,89 @@ href="../css/common.css">
 
         </div>
 
+        <div class="profile-stat">
+
+            <h2 id="totalFavorites">0</h2>
+
+            <p data-i18n="totalFavorites">Favorites</p>
+
+        </div>
+
     </div>
 
     <div class="settings-card">
 
         <h3 data-i18n="health">Health</h3>
 
-        <div
+        <button
+        type="button"
         class="setting-item"
         id="editProfileBtn">
 
-            <span data-i18n="editProfile">
-                ✏️ Edit Profile
-            </span>
+            <span data-i18n="editProfile">✏️ Edit Profile</span>
 
-            <span>›</span>
+            <span aria-hidden="true">›</span>
 
-        </div>
+        </button>
 
-        <div
+        <button
+        type="button"
         class="setting-item"
-        onclick="window.location.href='language.html'">
+        data-nav="language.html">
 
-            <span data-i18n="language">
-                🌐 Language
-            </span>
+            <span data-i18n="language">🌐 Language</span>
 
-            <span>›</span>
+            <span aria-hidden="true">›</span>
 
-        </div>
+        </button>
 
-        <div
+        <button
+        type="button"
         class="setting-item"
-        onclick="window.location.href='favorites.html'">
+        data-nav="favorites.html">
 
-            <span data-i18n="favorites">
-                ❤️ Favorites
-            </span>
+            <span data-i18n="favorites">❤️ Favorites</span>
 
-            <span>›</span>
+            <span aria-hidden="true">›</span>
 
-        </div>
+        </button>
 
-        <div
+        <button
+        type="button"
         class="setting-item"
-        id="darkModeBtn">
+        id="darkModeBtn"
+        aria-pressed="false">
 
-            🌙
+            <span>🌙 <span data-i18n="darkMode">Dark Mode</span></span>
 
-            <span data-i18n="darkMode">
-                Dark Mode
+            <span class="switch" aria-hidden="true">
+                <input type="checkbox" id="darkModeSwitch" tabindex="-1" disabled>
+                <span></span>
             </span>
 
-        </div>
+        </button>
 
-        <div class="setting-item">
+        <button
+        type="button"
+        class="setting-item"
+        data-action="notifications">
 
-            <span data-i18n="notifications">
-                🔔 Notifications
-            </span>
+            <span data-i18n="notifications">🔔 Notifications</span>
 
-            <span>›</span>
+            <span aria-hidden="true">›</span>
 
-        </div>
+        </button>
 
-        <div class="setting-item">
+        <button
+        type="button"
+        class="setting-item"
+        data-action="ai-preferences">
 
-            <span data-i18n="aiPreferences">
-                🤖 AI Preferences
-            </span>
+            <span data-i18n="aiPreferences">🤖 AI Preferences</span>
 
-            <span>›</span>
+            <span aria-hidden="true">›</span>
 
-        </div>
+        </button>
 
     </div>
 
@@ -144,51 +151,61 @@ href="../css/common.css">
 
         <h3 data-i18n="support">Support</h3>
 
-        <div class="setting-item">
+        <button
+        type="button"
+        class="setting-item"
+        data-action="about">
 
-            <span data-i18n="about">
-                ❤️ About Meditips
-            </span>
+            <span data-i18n="about">ℹ️ About Meditips</span>
 
-            <span>›</span>
+            <span aria-hidden="true">›</span>
 
-        </div>
+        </button>
 
-        <div class="setting-item">
+        <button
+        type="button"
+        class="setting-item"
+        data-action="privacy">
 
-            <span data-i18n="rateApp">
-                ⭐ Rate App
-            </span>
+            <span data-i18n="privacy">🔒 Privacy Policy</span>
 
-            <span>›</span>
+            <span aria-hidden="true">›</span>
 
-        </div>
+        </button>
 
-        <div class="setting-item">
+        <button
+        type="button"
+        class="setting-item"
+        data-action="contact">
 
-            <span data-i18n="contact">
-                📞 Contact Us
-            </span>
+            <span data-i18n="contact">📞 Contact Us</span>
 
-            <span>›</span>
+            <span aria-hidden="true">›</span>
 
-        </div>
+        </button>
 
-        <div class="setting-item">
+        <button
+        type="button"
+        class="setting-item"
+        data-action="rate">
 
-            <span data-i18n="privacy">
-                🔒 Privacy Policy
-            </span>
+            <span data-i18n="rateApp">⭐ Rate App</span>
 
-            <span>›</span>
+            <span aria-hidden="true">›</span>
 
-        </div>
+        </button>
 
     </div>
+
+    <p class="profile-disclaimer">
+        ⚠️ Meditips provides educational information only and is not a substitute
+        for professional medical advice, diagnosis or treatment.
+    </p>
 
     <button
     id="logoutBtn"
     class="logout-btn"
+    type="button"
     data-i18n="logout">
 
         🚪 Logout
@@ -197,17 +214,9 @@ href="../css/common.css">
 
 </div>
 
-<script
-type="module"
-src="../js/profile.js"></script>
-
-<script
-type="module"
-src="../js/navbar.js"></script>
-
-<script
-type="module"
-src="../js/darkmode.js"></script>
+<script type="module" src="../js/profile.js"></script>
+<script type="module" src="../js/navbar.js"></script>
+<script type="module" src="../js/darkmode.js"></script>
 
 </body>
 

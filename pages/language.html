@@ -7,13 +7,30 @@
 
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/language.css">
+<meta name="description" content="Choose the Meditips interface language.">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="../assets/logo.png" type="image/png">
+
 </head>
 
 <body>
+<script>
+    try {
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+    } catch (e) { /* storage unavailable */ }
+</script>
 
 <div class="language-page">
 
+    <a class="back-link" href="profile.html">← Back to profile</a>
+
     <h1>🌍 Choose Language</h1>
+
+    <p class="language-note">
+        This language is used across the app and for AI assistant replies.
+    </p>
 
     <div class="language-list">
 
@@ -34,6 +51,7 @@
 </div>
 
 <script type="module" src="../js/language.js"></script>
+<script type="module" src="../js/darkmode.js"></script>
 
 </body>
 </html>

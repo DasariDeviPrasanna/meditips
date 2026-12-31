@@ -1,0 +1,11 @@
+{
+  "name": "meditips",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Meditips — scan medicines and understand them in your language (educational health information).",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node scripts/check.mjs && node scripts/frontend-smoke.mjs && node scripts/api-smoke.mjs"
+  }
+}

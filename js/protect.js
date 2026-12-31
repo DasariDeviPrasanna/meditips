@@ -8,7 +8,7 @@ from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
 onAuthStateChanged(
   auth,
-  (user) => {
+  (/** @type {any} */ user) => {
 
     if (!user) {
 

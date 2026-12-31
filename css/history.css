@@ -1,6 +1,4 @@
-body{
-    background:#f4f7fb;
-}
+/* Body styles come from css/common.css (design system). */
 
 /* Page */
 
@@ -28,7 +26,7 @@ body{
 
     font-size:34px;
 
-    color:#2563eb;
+    color:var(--brand, #2563eb);
 
     margin-bottom:8px;
 
@@ -36,7 +34,7 @@ body{
 
 .history-header p{
 
-    color:#666;
+    color:var(--text-soft, #64748b);
 
     font-size:16px;
 
@@ -46,7 +44,7 @@ body{
 
 .analytics-section{
 
-    background:white;
+    background:var(--surface, #fff);
 
     border-radius:22px;
 
@@ -60,7 +58,7 @@ body{
 
 .analytics-section h2{
 
-    color:#2563eb;
+    color:var(--brand, #2563eb);
 
     margin-bottom:20px;
 
@@ -80,7 +78,7 @@ body{
 
 .analytics-card{
 
-    background:#f8fbff;
+    background:var(--surface-2, #f8fbff);
 
     border:1px solid #e8eefc;
 
@@ -104,7 +102,7 @@ body{
 
 .analytics-card h3{
 
-    color:#2563eb;
+    color:var(--brand, #2563eb);
 
     font-size:34px;
 
@@ -114,7 +112,7 @@ body{
 
 .analytics-card p{
 
-    color:#666;
+    color:var(--text-soft, #64748b);
 
     font-size:16px;
 
@@ -126,7 +124,7 @@ body{
 
     font-size:28px;
 
-    color:#2563eb;
+    color:var(--brand, #2563eb);
 
     margin-bottom:20px;
 
@@ -134,7 +132,7 @@ body{
 
 .history-card{
 
-    background:white;
+    background:var(--surface, #fff);
 
     border-radius:18px;
 
@@ -156,7 +154,7 @@ body{
 
 .history-card h3{
 
-    color:#222;
+    color:var(--text, #1f2937);
 
     font-size:20px;
 
@@ -166,7 +164,7 @@ body{
 
 .history-card p{
 
-    color:#666;
+    color:var(--text-soft, #64748b);
 
     font-size:15px;
 
@@ -182,7 +180,7 @@ body{
 
 .empty-history{
 
-    background:white;
+    background:var(--surface, #fff);
 
     border-radius:20px;
 
@@ -198,13 +196,13 @@ body{
 
     margin-top:15px;
 
-    color:#2563eb;
+    color:var(--brand, #2563eb);
 
 }
 
 .empty-history p{
 
-    color:#666;
+    color:var(--text-soft, #64748b);
 
     margin-top:10px;
 
@@ -251,9 +249,9 @@ border:none;
 
 border-radius:30px;
 
-background:white;
+background:var(--surface, #fff);
 
-color:#2563eb;
+color:var(--brand, #2563eb);
 
 font-weight:600;
 
@@ -335,5 +333,81 @@ transition:.3s;
 transform:translateY(-3px);
 
 box-shadow:0 10px 25px rgba(37,99,235,.12);
+
+}
+
+/* Search */
+
+.history-search{
+
+margin-bottom:18px;
+
+}
+
+.history-search input{
+
+width:100%;
+
+padding:14px 16px;
+
+font-family:inherit;
+
+font-size:15px;
+
+}
+
+/* Long medicine names must not overflow the analytics cards */
+
+.analytics-card h3{
+
+overflow-wrap:anywhere;
+
+font-size:clamp(20px,3.5vw,30px);
+
+line-height:1.3;
+
+}
+
+.load-more-wrap{
+
+text-align:center;
+
+padding:8px 0 4px;
+
+}
+
+.load-more-info{
+
+color:var(--text-soft, #64748b);
+
+font-size:13.5px;
+
+margin-bottom:10px;
+
+}
+
+.empty-history .empty-icon{
+
+font-size:44px;
+
+display:block;
+
+}
+
+.empty-history .btn,
+
+.empty-history a{
+
+margin-top:16px;
+
+display:inline-flex;
+
+}
+
+body.dark .empty-history{
+
+background:var(--surface, #1c2536);
+
+color:var(--text, #e8edf7);
 
 }

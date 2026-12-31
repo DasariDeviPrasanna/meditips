@@ -1,5 +1,5 @@
-import { translatePage }
-from "./translator.js";
+import { translatePage } from "./translator.js";
+import { showToast } from "./ui.js";
 import { auth, db } from "./firebase-config.js";
 
 import {
@@ -14,159 +14,152 @@ updateDoc
 
 translatePage();
 
-const photo =
-document.getElementById("editPhoto");
+const photo = /** @type {HTMLImageElement|null} */ (
+document.getElementById("editPhoto")
+);
 
-const nameInput =
-document.getElementById("editName");
+const nameInput = /** @type {HTMLInputElement|null} */ (
+document.getElementById("editName")
+);
 
-const emailInput =
-document.getElementById("editEmail");
+const emailInput = /** @type {HTMLInputElement|null} */ (
+document.getElementById("editEmail")
+);
 
-const photoInput =
-document.getElementById("photoInput");
+const photoInput = /** @type {HTMLInputElement|null} */ (
+document.getElementById("photoInput")
+);
 
-const changePhotoBtn =
-document.getElementById("changePhotoBtn");
+const changePhotoBtn = document.getElementById("changePhotoBtn");
+const saveBtn = /** @type {HTMLButtonElement|null} */ (
+document.getElementById("saveProfileBtn")
+);
+const nameError = document.getElementById("editNameError");
 
-const saveBtn =
-document.getElementById("saveProfileBtn");
-
-let photoURL = "";
-
-onAuthStateChanged(auth,user=>{
-
-if(!user){
-
-location.href="login.html";
-
-return;
-
-}
-
-photo.src=
-
-user.photoURL ||
-
-`https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName||"User")}`;
-
-nameInput.value=
-
-user.displayName || "";
-
-emailInput.value=
-
-user.email;
-
-photoURL=
-
-user.photoURL || "";
-
-});
-
-// Preview image
-
-changePhotoBtn.onclick=()=>{
-
-photoInput.click();
-
-};
+/** @type {File|null} */
 let selectedFile = null;
 
-photoInput.onchange = (e) => {
-
-    const file = e.target.files[0];
-
-    if (!file) return;
-
-    selectedFile = file;
-
-    photo.src = URL.createObjectURL(file);
-
-};
-
-async function uploadToCloudinary(file){
-
-    const formData = new FormData();
-
-    formData.append("file", file);
-
-    formData.append("upload_preset", "meditips_profile");
-
-    const response = await fetch(
-
-        "https://api.cloudinary.com/v1_1/dbndj5bud/image/upload",
-
-        {
-
-            method: "POST",
-
-            body: formData
-
-        }
-
-    );
-
-    const data = await response.json();
-
-    return data.secure_url;
-
+onAuthStateChanged(auth, (/** @type {any} */ user) => {
+if (!user) {
+    window.location.href = "login.html";
+    return;
 }
-// Save
-saveBtn.onclick = async () => {
 
-    const user = auth.currentUser;
+if (photo) {
+    photo.src =
+    user.photoURL ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || "User")}`;
+}
 
-    if (!user) return;
+if (nameInput) nameInput.value = user.displayName || "";
+if (emailInput) emailInput.value = user.email || "";
+});
 
+changePhotoBtn?.addEventListener("click", () => photoInput?.click());
+
+photoInput?.addEventListener("change", (event) => {
+const input = /** @type {HTMLInputElement} */ (event.target);
+const file = input.files?.[0];
+
+if (!file) return;
+
+if (!file.type.startsWith("image/")) {
+    showToast("Please choose an image file.", "error");
+    input.value = "";
+    return;
+}
+
+if (file.size > 5 * 1024 * 1024) {
+    showToast("Please choose an image under 5 MB.", "error");
+    input.value = "";
+    return;
+}
+
+selectedFile = file;
+if (photo) photo.src = URL.createObjectURL(file);
+});
+
+/**
+ * Uploads the avatar to Cloudinary (unsigned preset).
+ * Requires the `meditips_profile` upload preset to be configured in the
+ * Cloudinary account; otherwise the caller keeps the existing photo.
+ * @param {File} file
+ * @returns {Promise<string>}
+ */
+async function uploadToCloudinary(file) {
+const formData = new FormData();
+formData.append("file", file);
+formData.append("upload_preset", "meditips_profile");
+
+const response = await fetch(
+    "https://api.cloudinary.com/v1_1/dbndj5bud/image/upload",
+    { method: "POST", body: formData }
+);
+
+if (!response.ok) {
+    throw new Error("Upload service rejected the image");
+}
+
+const data = await response.json().catch(() => ({}));
+
+if (!data.secure_url) {
+    throw new Error(data.error?.message || "Photo upload is not configured");
+}
+
+return data.secure_url;
+}
+
+saveBtn?.addEventListener("click", async () => {
+const user = auth.currentUser;
+
+if (!user) {
+    showToast("Please sign in first.", "error");
+    window.location.href = "login.html";
+    return;
+}
+
+const name = nameInput ? nameInput.value.trim() : "";
+
+if (nameError) nameError.textContent = "";
+
+if (name.length < 2) {
+    if (nameError) nameError.textContent = "Please enter at least 2 characters.";
+    nameInput?.focus();
+    return;
+}
+
+saveBtn.disabled = true;
+const originalLabel = saveBtn.textContent;
+saveBtn.textContent = "Saving...";
+
+let finalPhotoURL = user.photoURL || "";
+let photoWarning = "";
+
+try {
+    if (selectedFile) {
     try {
-
-        let finalPhotoURL = user.photoURL || "";
-
-        // Upload only if user selected a new image
-
-        if (selectedFile) {
-
-            finalPhotoURL = await uploadToCloudinary(selectedFile);
-
-        }
-
-        await updateProfile(user, {
-
-            displayName: nameInput.value,
-
-            photoURL: finalPhotoURL
-
-        });
-
-        await updateDoc(
-
-            doc(db, "users", user.uid),
-
-            {
-
-                name: nameInput.value,
-
-                email: user.email,
-
-                photo: finalPhotoURL
-
-            }
-
-        );
-
-        alert("✅ Profile Updated Successfully");
-
-        window.location.href = "profile.html";
-
+        finalPhotoURL = await uploadToCloudinary(selectedFile);
+    } catch (uploadError) {
+        console.error("Avatar upload failed:", uploadError);
+        finalPhotoURL = user.photoURL || "";
+        photoWarning = " Your photo could not be uploaded, so the old one was kept.";
+    }
     }
 
-    catch (error) {
+    await updateProfile(user, { displayName: name, photoURL: finalPhotoURL });
 
-        console.error(error);
+    await updateDoc(doc(db, "users", user.uid), {
+    name,
+    email: user.email,
+    photo: finalPhotoURL,
+    });
 
-        alert(error.message);
-
-    }
-
-};
+    showToast(`Profile updated.${photoWarning}`, photoWarning ? "info" : "success");
+    window.location.href = "profile.html";
+} catch (error) {
+    console.error("Profile update failed:", error);
+    showToast("Could not update your profile. Please try again.", "error");
+    saveBtn.disabled = false;
+    saveBtn.textContent = originalLabel;
+}
+});

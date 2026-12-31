@@ -5,9 +5,12 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Your Meditips health dashboard — scans, saved medicines, AI chats and a daily health tip.">
+<meta name="theme-color" content="#2563eb">
 
-<title>Meditips Dashboard</title>
+<title>Dashboard | Meditips</title>
 
+<link rel="icon" href="../assets/logo.png" type="image/png">
 <link rel="stylesheet" href="../css/common.css">
 <link rel="stylesheet" href="../css/navbar.css">
 <link rel="stylesheet" href="../css/dashboard.css">
@@ -15,128 +18,177 @@
 </head>
 
 <body>
+<script>
+    try {
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+    } catch (e) { /* storage unavailable */ }
+</script>
+
 <div class="dashboard">
 
     <!-- Header -->
 
     <div class="top-bar">
 
-        <div>
+        <div class="welcome-block">
 
-            <h1 id="welcomeText">
+            <p class="welcome-kicker">Your AI health companion</p>
 
-                👋 Good Evening
-
-            </h1>
-
-            <p>
-
-                Your AI Health Companion
-
-            </p>
+            <h1 id="welcomeText">👋 Welcome</h1>
 
         </div>
 
-        <img
-        id="userPhoto"
-        class="profile-photo"
-        src="https://ui-avatars.com/api/?name=User">
+        <div class="top-actions">
+
+            <button
+            id="notificationsBtn"
+            class="icon-btn"
+            type="button"
+            aria-label="Open notifications">
+                🔔
+                <span id="notifBadge" class="notif-badge" hidden>0</span>
+            </button>
+
+            <img
+            id="userPhoto"
+            class="profile-photo"
+            src="https://ui-avatars.com/api/?name=User"
+            alt="Open profile"
+            role="button"
+            tabindex="0">
+
+        </div>
 
     </div>
 
 
-    <!-- AI Search -->
+    <!-- Search -->
 
-    <div
+    <form
+    id="searchForm"
     class="search-box"
-    onclick="location.href='assistant.html'">
+    role="search"
+    autocomplete="off">
 
-        <span>
+        <span aria-hidden="true">🔍</span>
 
-            🔍
+        <input
+        id="searchInput"
+        type="search"
+        name="q"
+        placeholder="Search your scans and saved medicines..."
+        aria-label="Search your scans and saved medicines">
 
-        </span>
+        <div
+        id="searchResults"
+        class="search-results"
+        role="listbox"
+        hidden></div>
 
-        <p>
-
-            Ask Meditips AI...
-
-        </p>
-
-    </div>
+    </form>
 
 
     <!-- Quick Scan -->
 
-    <div
-    class="scan-card"
-    onclick="location.href='scan.html'">
+    <a class="scan-card-link" href="scan.html">
 
-        <div>
+        <div class="scan-card">
 
-            <h2>
+            <div class="scan-content">
 
-                📷 Scan Medicine
+                <h2>📷 Scan Medicine</h2>
 
-            </h2>
+                <p>Scan medicine strips instantly using AI.</p>
 
-            <p>
+            </div>
 
-                Scan medicine strips instantly using AI.
-
-            </p>
+            <span class="scan-arrow" aria-hidden="true">➜</span>
 
         </div>
 
-        <span>
+    </a>
 
-            ➜
 
-        </span>
+    <!-- Quick access -->
+
+    <h2 class="title">Quick Access</h2>
+
+    <div class="quick-grid">
+
+        <a class="quick-item" href="assistant.html">
+            <span aria-hidden="true">🤖</span>
+            <small>Ask AI</small>
+        </a>
+
+        <a class="quick-item" href="history.html">
+            <span aria-hidden="true">📜</span>
+            <small>History</small>
+        </a>
+
+        <a class="quick-item" href="favorites.html">
+            <span aria-hidden="true">❤️</span>
+            <small>Favorites</small>
+        </a>
+
+        <a class="quick-item" href="language.html">
+            <span aria-hidden="true">🌐</span>
+            <small>Language</small>
+        </a>
+
+        <a class="quick-item" href="profile.html">
+            <span aria-hidden="true">👤</span>
+            <small>Profile</small>
+        </a>
+
+    </div>
+
+
+    <!-- Categories -->
+
+    <div class="section-head">
+
+        <h2 class="title">Explore Health Topics</h2>
+
+    </div>
+
+    <div class="category-chips">
+
+        <button type="button" class="chip" data-topic="nutrition">🥗 Nutrition</button>
+
+        <button type="button" class="chip" data-topic="fitness">🏃 Fitness</button>
+
+        <button type="button" class="chip" data-topic="mental wellness">🧘 Mental Wellness</button>
+
+        <button type="button" class="chip" data-topic="sleep">😴 Sleep</button>
+
+        <button type="button" class="chip" data-topic="hygiene">🧼 Hygiene</button>
+
+        <button type="button" class="chip" data-topic="preventive care">🛡️ Preventive Care</button>
 
     </div>
 
 
     <!-- Stats -->
 
-    <h2 class="title">
-
-        Activity
-
-    </h2>
+    <h2 class="title">Activity Overview</h2>
 
     <div class="stats">
 
         <div class="stat-card">
-
-            <h1 id="scanCount">
-
-                0
-
-            </h1>
-
-            <p>
-
-                Scans
-
-            </p>
-
+            <h1 id="scanCount">0</h1>
+            <p>Scans</p>
         </div>
 
         <div class="stat-card">
+            <h1 id="chatCount">0</h1>
+            <p>AI Chats</p>
+        </div>
 
-            <h1 id="chatCount">
-
-                0
-
-            </h1>
-
-            <p>
-
-                AI Chats
-
-            </p>
-
+        <div class="stat-card">
+            <h1 id="favoriteCount">0</h1>
+            <p>Saved</p>
         </div>
 
     </div>
@@ -144,44 +196,61 @@
 
     <!-- Recent -->
 
-    <h2 class="title">
+    <div class="section-head">
 
-        Recent Activity
+        <h2 class="title">Recent Activity</h2>
 
-    </h2>
+        <a class="section-link" href="history.html">View all</a>
 
-    <div
-    id="recentActivity"
-    class="recent-card">
+    </div>
 
-        Loading...
+    <div id="recentActivity" class="recent-card" aria-live="polite">
+
+        <div class="skeleton"></div>
+
+        <div class="skeleton"></div>
 
     </div>
 
 
     <!-- Tip -->
 
-   <div
-class="tip-card"
-id="healthTip">
+    <div class="tip-card" id="healthTipCard">
 
-Loading today's health tip...
+        <div class="tip-head">
+
+            <h3>💡 Health Tip of the Day</h3>
+
+            <button
+            id="newTipBtn"
+            class="tip-refresh"
+            type="button"
+            aria-label="Show another health tip">
+                Another tip
+            </button>
+
+        </div>
+
+        <p id="healthTip">Loading today's health tip...</p>
+
+        <p class="tip-note">General wellness education only — not medical advice.</p>
+
+    </div>
+
+
+    <p class="page-disclaimer">
+        ⚠️ Meditips shares educational health information only. It does not diagnose,
+        prescribe or replace a doctor or pharmacist.
+    </p>
 
 </div>
 
-</div>
-
-<script type="module"
-src="../js/dashboard.js"></script>
-
-<script type="module"
-src="../js/navbar.js"></script>
+<script type="module" src="../js/dashboard.js"></script>
+<script type="module" src="../js/navbar.js"></script>
 <script type="module" src="../js/darkmode.js"></script>
-<a href="scan.html" class="fab">
 
-📷
+<a href="scan.html" class="fab" aria-label="Scan a medicine">📷</a>
 
-</a>
 </body>
 
 </html>

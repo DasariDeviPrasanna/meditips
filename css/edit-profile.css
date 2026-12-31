@@ -18,7 +18,7 @@ margin-bottom:30px;
 
 .edit-header h1{
 
-color:#2563eb;
+color:var(--brand, #2563eb);
 
 font-size:34px;
 
@@ -28,7 +28,7 @@ margin-bottom:8px;
 
 .edit-card{
 
-background:white;
+background:var(--surface, #fff);
 
 padding:30px;
 
@@ -64,7 +64,7 @@ border:4px solid #2563eb;
 
 background:#eef4ff;
 
-color:#2563eb;
+color:var(--brand, #2563eb);
 
 padding:12px 20px;
 
@@ -140,7 +140,7 @@ margin-bottom:20px;
 
 display:inline-block;
 
-color:#2563eb;
+color:var(--brand, #2563eb);
 
 font-weight:600;
 

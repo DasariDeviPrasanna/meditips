@@ -1,13 +1,12 @@
+import { showToast } from "./ui.js";
 import {
   auth,
-  provider,
   db
 } from "./firebase-config.js";
 
 import {
   createUserWithEmailAndPassword,
-  updateProfile,
-  signInWithPopup
+  updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
 import {
@@ -16,231 +15,99 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-const signupBtn =
-document.getElementById(
-  "signupBtn"
+const signupForm = /** @type {HTMLFormElement|null} */ (
+  document.getElementById("signupForm")
 );
-
-const googleBtn =
-document.getElementById(
-  "googleLoginBtn"
+const signupBtn = /** @type {HTMLButtonElement|null} */ (
+  document.getElementById("signupBtn")
 );
+const errorBox = document.getElementById("signupError");
 
-// ------------------------
-// Email Sign Up
-// ------------------------
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-signupBtn?.addEventListener(
-  "click",
-  async () => {
+/** @param {string} message */
+function setError(message) {
+  if (errorBox) errorBox.textContent = message;
+}
 
-    const name =
-      document
-      .getElementById("name")
-      .value.trim();
+signupForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  setError("");
 
-    const email =
-      document
-      .getElementById("email")
-      .value.trim();
+  const name = /** @type {HTMLInputElement} */ (document.getElementById("name")).value.trim();
+  const email = /** @type {HTMLInputElement} */ (document.getElementById("email")).value.trim();
+  const password = /** @type {HTMLInputElement} */ (document.getElementById("password")).value;
+  const confirmPassword = /** @type {HTMLInputElement} */ (
+    document.getElementById("confirmPassword")
+  ).value;
 
-    const password =
-      document
-      .getElementById("password")
-      .value;
-
-    const confirmPassword =
-      document
-      .getElementById("confirmPassword")
-      .value;
-
-    if(
-      !name ||
-      !email ||
-      !password ||
-      !confirmPassword
-    ){
-      alert(
-        "Please fill all fields."
-      );
-      return;
-    }
-
-    if(password.length < 6){
-      alert(
-        "Password must be at least 6 characters."
-      );
-      return;
-    }
-
-    if(password !== confirmPassword){
-      alert(
-        "Passwords do not match."
-      );
-      return;
-    }
-
-    try{
-
-      const result =
-        await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-      const user =
-        result.user;
-
-      await updateProfile(
-        user,
-        {
-          displayName:name
-        }
-      );
-
-      await setDoc(
-        doc(
-          db,
-          "users",
-          user.uid
-        ),
-        {
-
-          uid:user.uid,
-
-          name:name,
-
-          email:user.email,
-
-          photo:user.photoURL || "",
-
-          provider:"Email",
-
-          createdAt:
-            serverTimestamp(),
-
-          lastLogin:
-            serverTimestamp()
-
-        }
-      );
-
-      alert(
-        "Account Created Successfully!"
-      );
-
-      window.location.href =
-        "dashboard.html";
-
-    }
-
-    catch(error){
-
-      console.error(error);
-
-      switch(error.code){
-
-        case "auth/email-already-in-use":
-
-          alert(
-            "Email already exists."
-          );
-
-          break;
-
-        case "auth/invalid-email":
-
-          alert(
-            "Invalid email."
-          );
-
-          break;
-
-        case "auth/weak-password":
-
-          alert(
-            "Password is too weak."
-          );
-
-          break;
-
-        default:
-
-          alert(
-            error.message
-          );
-
-      }
-
-    }
-
+  if (!name || !email || !password || !confirmPassword) {
+    setError("Please fill in all fields.");
+    return;
   }
-);
 
-// ------------------------
-// Google Sign Up
-// ------------------------
-
-googleBtn?.addEventListener(
-  "click",
-  async()=>{
-
-    try{
-
-      const result =
-        await signInWithPopup(
-          auth,
-          provider
-        );
-
-      const user =
-        result.user;
-
-      await setDoc(
-        doc(
-          db,
-          "users",
-          user.uid
-        ),
-        {
-
-          uid:user.uid,
-
-          name:user.displayName,
-
-          email:user.email,
-
-          photo:user.photoURL,
-
-          provider:"Google",
-
-          createdAt:
-            serverTimestamp(),
-
-          lastLogin:
-            serverTimestamp()
-
-        },
-        {
-          merge:true
-        }
-      );
-
-      window.location.href =
-        "dashboard.html";
-
-    }
-
-    catch(error){
-
-      console.error(error);
-
-      alert(
-        error.message
-      );
-
-    }
-
+  if (name.length < 2) {
+    setError("Please enter your full name.");
+    return;
   }
-);
+
+  if (!EMAIL_PATTERN.test(email)) {
+    setError("Please enter a valid email address.");
+    return;
+  }
+
+  if (password.length < 6) {
+    setError("Password must be at least 6 characters.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    setError("Passwords do not match.");
+    return;
+  }
+
+  if (signupBtn) signupBtn.disabled = true;
+
+  try {
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+    const user = result.user;
+
+    await updateProfile(user, { displayName: name });
+
+    await setDoc(doc(db, "users", user.uid), {
+      uid: user.uid,
+      name,
+      email: user.email,
+      photo: user.photoURL || "",
+      provider: "Email",
+      createdAt: serverTimestamp(),
+      lastLoginAt: serverTimestamp(),
+    });
+
+    showToast("Account created successfully!", "success");
+    window.location.href = "dashboard.html";
+  } catch (error) {
+    console.error("Sign-up failed:", /** @type {any} */ (error)?.code);
+
+    const code = /** @type {any} */ (error)?.code;
+
+    switch (code) {
+      case "auth/email-already-in-use":
+        setError("An account with this email already exists. Try logging in.");
+        break;
+      case "auth/invalid-email":
+        setError("Invalid email address.");
+        break;
+      case "auth/weak-password":
+        setError("Password is too weak — use at least 6 characters.");
+        break;
+      case "auth/network-request-failed":
+        setError("Network error. Check your connection and try again.");
+        break;
+      default:
+        setError("Could not create the account. Please try again.");
+    }
+  } finally {
+    if (signupBtn) signupBtn.disabled = false;
+  }
+});
