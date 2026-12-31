@@ -1,8 +1,22 @@
+/** @type {(k: string) => string|undefined} */
+const env = (k) => /** @type {Record<string,string|undefined>} */ (globalThis.process ? globalThis.process.env : {})[k];
+
 export default async function handler(req, res) {
+
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
 
   try {
 
-    const { medicineName } = req.body;
+    const { medicineName } = req.body || {};
+
+    if (typeof medicineName !== "string" || !medicineName.trim()) {
+      return res.status(400).json({ error: "medicineName is required" });
+    }
+    if (medicineName.length > 120) {
+      return res.status(400).json({ error: "medicineName too long" });
+    }
 
     const response = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
@@ -10,7 +24,7 @@ export default async function handler(req, res) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${process.env.GROQ_API_KEY}`
+          "Authorization": `Bearer ${env("GROQ_API_KEY")}`
         },
         body: JSON.stringify({
           model: "openai/gpt-oss-120b",

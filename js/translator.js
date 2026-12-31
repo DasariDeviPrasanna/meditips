@@ -5,23 +5,29 @@ export function translatePage() {
     const language =
         localStorage.getItem("language") || "en";
 
-    document.querySelectorAll("[data-i18n]")
+    /** @type {NodeListOf<HTMLElement>} */
+    const elements =
+        document.querySelectorAll("[data-i18n]");
 
-        .forEach(element => {
+    elements.forEach(element => {
 
-            const key =
-                element.dataset.i18n;
+        const key =
+            element.dataset.i18n;
 
-            if (
-                translations[language] &&
-                translations[language][key]
-            ) {
+        const dict =
+            /** @type {Record<string, string> | undefined} */
+            (translations[language]);
 
-                element.textContent =
-                    translations[language][key];
+        if (
+            dict &&
+            dict[key]
+        ) {
 
-            }
+            element.textContent =
+                dict[key];
 
-        });
+        }
+
+    });
 
 }

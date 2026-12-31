@@ -15,6 +15,7 @@ import {
   setDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { toast } from "./toast.js";
 
 const signupBtn =
 document.getElementById(
@@ -60,22 +61,25 @@ signupBtn?.addEventListener(
       !password ||
       !confirmPassword
     ){
-      alert(
-        "Please fill all fields."
+      toast(
+        "Please fill all fields.",
+        "error"
       );
       return;
     }
 
     if(password.length < 6){
-      alert(
-        "Password must be at least 6 characters."
+      toast(
+        "Password must be at least 6 characters.",
+        "error"
       );
       return;
     }
 
     if(password !== confirmPassword){
-      alert(
-        "Passwords do not match."
+      toast(
+        "Passwords do not match.",
+        "error"
       );
       return;
     }
@@ -126,8 +130,9 @@ signupBtn?.addEventListener(
         }
       );
 
-      alert(
-        "Account Created Successfully!"
+      toast(
+        "Account Created Successfully!",
+        "success"
       );
 
       window.location.href =
@@ -143,32 +148,36 @@ signupBtn?.addEventListener(
 
         case "auth/email-already-in-use":
 
-          alert(
-            "Email already exists."
+          toast(
+            "Email already exists.",
+            "error"
           );
 
           break;
 
         case "auth/invalid-email":
 
-          alert(
-            "Invalid email."
+          toast(
+            "Invalid email.",
+            "error"
           );
 
           break;
 
         case "auth/weak-password":
 
-          alert(
-            "Password is too weak."
+          toast(
+            "Password is too weak.",
+            "error"
           );
 
           break;
 
         default:
 
-          alert(
-            error.message
+          toast(
+            error.message,
+            "error"
           );
 
       }
@@ -236,8 +245,9 @@ googleBtn?.addEventListener(
 
       console.error(error);
 
-      alert(
-        error.message
+      toast(
+        error.message,
+        "error"
       );
 
     }

@@ -1,0 +1,13 @@
+{
+  "name": "meditips",
+  "version": "1.0.0",
+  "description": "MediTips — Know Your Medicines instantly. A healthcare and medical information platform.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/check.mjs && node scripts/api-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

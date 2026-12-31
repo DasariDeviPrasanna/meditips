@@ -1,27 +1,25 @@
+/** @type {(k: string) => string|undefined} */
+const env = (k) => /** @type {Record<string,string|undefined>} */ (globalThis.process ? globalThis.process.env : {})[k];
+
 export default async function handler(req, res) {
+  if (req.method !== "GET") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
 
-  const response = await fetch(
-    "https://api.x.ai/v1/chat/completions",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${process.env.XAI_API_KEY}`
-      },
-      body: JSON.stringify({
-        model: "grok-3-mini",
-        messages: [
-          {
-            role: "user",
-            content: "Say Hello"
-          }
-        ]
-      })
-    }
-  );
+  // Health check: report whether external keys are configured without exposing them.
+  const configured = {
+    groq: Boolean(env("GROQ_API_KEY")),
+    gemini: Boolean(env("GEMINI_API_KEY")),
+    xai: Boolean(env("XAI_API_KEY")),
+  };
 
-  const data = await response.json();
+  if (!configured.groq && !configured.gemini && !configured.xai) {
+    return res.status(200).json({
+      status: "ok",
+      message: "MediTips API is running. No AI provider keys are configured.",
+      configured,
+    });
+  }
 
-  return res.status(200).json(data);
-
+  return res.status(200).json({ status: "ok", configured });
 }

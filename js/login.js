@@ -5,6 +5,7 @@ import {
 import {
   signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { toast } from "./toast.js";
 
 const loginBtn =
 document.getElementById(
@@ -32,8 +33,9 @@ loginBtn?.addEventListener(
 
     if (!email || !password) {
 
-      alert(
-        "Please enter email and password."
+      toast(
+        "Please enter email and password.",
+        "error"
       );
 
       return;
@@ -48,8 +50,9 @@ loginBtn?.addEventListener(
         password
       );
 
-      alert(
-        "Login Successful!"
+      toast(
+        "Login Successful!",
+        "success"
       );
 
       window.location.href =
@@ -64,32 +67,37 @@ loginBtn?.addEventListener(
       switch(error.code){
 
         case "auth/user-not-found":
-          alert(
-            "User not found."
+          toast(
+            "User not found.",
+            "error"
           );
           break;
 
         case "auth/wrong-password":
-          alert(
-            "Incorrect password."
+          toast(
+            "Incorrect password.",
+            "error"
           );
           break;
 
         case "auth/invalid-email":
-          alert(
-            "Invalid email."
+          toast(
+            "Invalid email.",
+            "error"
           );
           break;
 
         case "auth/invalid-credential":
-          alert(
-            "Invalid email or password."
+          toast(
+            "Invalid email or password.",
+            "error"
           );
           break;
 
         default:
-          alert(
-            error.message
+          toast(
+            error.message,
+            "error"
           );
 
       }

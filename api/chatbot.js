@@ -1,10 +1,20 @@
+/** @type {(k: string) => string|undefined} */
+const env = (k) => /** @type {Record<string,string|undefined>} */ (globalThis.process ? globalThis.process.env : {})[k];
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
-    const { userMessage, medicineName, conversationHistory } = req.body;
+    const { userMessage, medicineName, conversationHistory } = req.body || {};
+
+    if (typeof userMessage !== "string" || typeof medicineName !== "string" || !userMessage.trim() || !medicineName.trim()) {
+      return res.status(400).json({ error: "Missing fields" });
+    }
+    if (userMessage.length > 2000) {
+      return res.status(400).json({ error: "Message too long" });
+    }
 
     if (!userMessage || !medicineName) {
       return res.status(400).json({ error: "Missing fields" });
@@ -41,7 +51,7 @@ Answer in the user's language`
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${process.env.GROQ_API_KEY}`
+          "Authorization": `Bearer ${env("GROQ_API_KEY")}`
         },
         body: JSON.stringify({
           model: "openai/gpt-oss-120b",

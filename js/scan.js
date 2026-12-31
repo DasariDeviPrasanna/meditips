@@ -1,4 +1,5 @@
 import { db, auth } from "./firebase-config.js";
+import { toast } from "./toast.js";
 
 import {
     addDoc,
@@ -112,13 +113,16 @@ scanBtn.addEventListener("click",async()=>{
 
     if(!file){
 
-        alert("Please select a medicine image.");
+        toast("Please select a medicine image.", "error");
 
         return;
 
     }
 
     try{
+
+        scanBtn.disabled = true;
+        scanBtn.textContent = "Scanning...";
 
         loadingOverlay.style.display =
         "flex";
@@ -155,8 +159,10 @@ scanBtn.addEventListener("click",async()=>{
 
             loadingOverlay.style.display =
             "none";
+            scanBtn.disabled = false;
+            scanBtn.textContent = "Scan";
 
-            alert("Medicine not detected.");
+            toast(data.error || "Medicine not detected.", "error");
 
             return;
 
@@ -211,8 +217,10 @@ scanBtn.addEventListener("click",async()=>{
 
         loadingOverlay.style.display =
         "none";
+        scanBtn.disabled = false;
+        scanBtn.textContent = "Scan";
 
-        alert("Scan failed. Please try again.");
+        toast("Scan failed. Please try again.", "error");
 
     }
 
